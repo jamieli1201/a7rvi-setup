@@ -407,7 +407,13 @@ document.addEventListener('DOMContentLoaded', () => {
   $$('nav.tabs button').forEach(b => b.onclick = () => { state.view = b.dataset.v; route(); });
   $('#zoom').onclick = e => { if (e.target.closest('.zclose') || e.target.id === 'zoom') $('#zoom').hidden = true; };
   $('#steps').onclick = e => { if (e.target.closest('.dclose') || e.target.id === 'steps') $('#steps').hidden = true; };
-  $('#reset').onclick = () => { if (confirm('Clear all checkmarks and start from step 1?')) { state.done.clear(); state.step = 0; save(); route(); } };
+  let armed = null;
+  $('#reset').onclick = e => {
+    const b = e.currentTarget;
+    if (!armed) { b.textContent = 'Tap again to clear'; armed = setTimeout(() => { armed = null; b.textContent = 'Reset'; }, 3000); return; }
+    clearTimeout(armed); armed = null; b.textContent = 'Reset';
+    state.done.clear(); state.step = 0; save(); route();
+  };
   document.addEventListener('keydown', e => {
     if (e.target.matches('input, textarea')) return;
     if (e.key === 'Escape') { $('#zoom').hidden = true; $('#steps').hidden = true; }
