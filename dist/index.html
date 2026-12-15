@@ -1,0 +1,1494 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>α7R VI Setup</title>
+<style>
+:root {
+  --bg: #0d0f12; --panel: #15181c; --panel2: #1c2026; --line: #2a2f37; --text: #eef1f5; --muted: #98a1ae; --faint: #6b7380;
+  --accent: #7cc4ff; --accent-ink: #04131f; --accent-soft: rgba(124, 196, 255, .14);
+  --movie: #b9a3ff; --ok: #6fd99d; --warn: #f0cf6a;
+  --sel: #2b67b8; --sel-hi: #8fcaff;
+  --r: 14px;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; background: var(--bg); color: var(--text); font: 15px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; -webkit-font-smoothing: antialiased; }
+button { font: inherit; color: inherit; cursor: pointer; }
+[hidden] { display: none !important; }
+
+/* header */
+header { position: sticky; top: 0; z-index: 20; display: flex; align-items: center; gap: 18px; padding: 10px 22px; background: rgba(13, 15, 18, .92); backdrop-filter: blur(10px); border-bottom: 1px solid var(--line); }
+.brand { font-weight: 700; letter-spacing: .01em; white-space: nowrap; }
+.brand span { color: var(--muted); font-weight: 500; }
+nav.tabs { display: flex; gap: 4px; background: var(--panel); border: 1px solid var(--line); border-radius: 999px; padding: 4px; }
+nav.tabs button { border: 0; background: none; padding: 7px 16px; border-radius: 999px; color: var(--muted); font-weight: 600; }
+nav.tabs button.on { background: var(--text); color: var(--bg); }
+.progress { margin-left: auto; display: flex; align-items: center; gap: 10px; }
+#prog { position: relative; width: 130px; height: 8px; background: var(--panel2); border-radius: 99px; }
+#prog i { position: absolute; inset: 0 auto 0 0; background: var(--ok); border-radius: 99px; }
+#prog span { position: absolute; right: 0; top: -20px; font-size: 12px; color: var(--muted); }
+#reset { border: 0; background: none; color: var(--faint); font-size: 12px; }
+
+main { max-width: 1400px; margin: 0 auto; padding: 22px; }
+.stage { display: grid; grid-template-columns: minmax(0, 1fr) 400px; gap: 26px; align-items: start; }
+.camcol { position: sticky; top: 76px; }
+
+/* camera */
+.camera { position: relative; max-width: min(900px, calc((100vh - 110px) / .6)); margin: 0 auto; }
+.camera.with-top { max-width: min(900px, calc((100vh - 110px) / .9)); }
+.topwrap svg { display: block; width: 58%; margin: 0 0 -6px auto; }
+.rearwrap { position: relative; }
+.rearwrap svg { display: block; width: 100%; height: auto; }
+svg.cam .lbl { fill: #c9ced6; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; font-weight: 650; }
+svg.cam .lbl.dim { fill: #858d99; font-weight: 600; }
+svg.cam .ctrl { cursor: pointer; }
+svg.cam .ctrl:hover > :first-child { stroke: #a9b3c2; }
+svg.cam .ctrl.hot > :first-child, svg.cam .ctrl.sel > :first-child { stroke: var(--accent); stroke-width: 3; }
+svg.cam .ring { fill: none; stroke: var(--accent); stroke-width: 3; opacity: .55; pointer-events: none; }
+svg.cam .ring.pulse { opacity: .9; transform-box: fill-box; transform-origin: center; animation: pulse 1.6s ease-out infinite; }
+svg.cam .ring.pulse.active { stroke-width: 6; opacity: 1; }
+svg.cam .badge { pointer-events: none; }
+svg.cam .clbl { fill: var(--accent); font: 750 21px system-ui, -apple-system, "Segoe UI", sans-serif; paint-order: stroke; stroke: #0d0f12; stroke-width: 6px; stroke-linejoin: round; pointer-events: none; }
+svg.cam .clbl.soft { fill: #aeb6c2; font-weight: 650; font-size: 19px; }
+.stage.buttons .topwrap svg { width: 78%; }
+svg.cam .badge circle { fill: var(--accent); stroke: var(--bg); stroke-width: 3; }
+svg.cam .badge text { fill: var(--accent-ink); font: 800 19px system-ui, sans-serif; }
+svg.cam .dial-lbl.on, svg.cam .smq-lbl.on { fill: var(--accent); font-weight: 800; }
+svg.cam .smq-lbl { fill: #6f7783; }
+@keyframes pulse { 0% { transform: scale(.92); opacity: .95; } 70% { transform: scale(1.22); opacity: 0; } 100% { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { svg.cam .ring.pulse { animation: none; } }
+.tip { position: absolute; transform: translate(-50%, -100%); background: var(--text); color: var(--bg); font-size: 12px; font-weight: 700; padding: 3px 8px; border-radius: 6px; pointer-events: none; white-space: nowrap; z-index: 5; }
+.scrtools { display: flex; gap: 8px; justify-content: center; margin-top: 8px; }
+.tl { border: 1px solid var(--line); background: var(--panel); color: var(--muted); font-size: 13px; font-weight: 650; border-radius: 99px; padding: 6px 13px; }
+.tl:hover { color: var(--text); border-color: #3a414c; }
+.mscreen { display: none; }
+
+/* the screen overlay — matches rect x112 y296 w580 h336 in a 1200×700 viewBox */
+.screen { position: absolute; left: 9.333%; top: 42.286%; width: 48.333%; height: 48%; container-type: size; border-radius: 3px; overflow: hidden; }
+.scr { position: absolute; inset: 0; background: #07090c; color: #e8ebf0; font: 600 6cqh/1.2 system-ui, -apple-system, "Segoe UI", sans-serif; display: flex; flex-direction: column; overflow: hidden; }
+.scr b { font-weight: 800; }
+
+/* menu screen */
+.scr.menu .mh, .scr.reg .mh { display: flex; justify-content: space-between; align-items: baseline; padding: 2.4cqh 3cqw 1.6cqh; font-size: 7.4cqh; font-weight: 700; }
+.scr .pg { font-size: 6.2cqh; color: #c9cfd8; font-weight: 600; }
+.scr.menu .mb { flex: 1; display: grid; grid-template-columns: 8.5cqw 1fr 1fr; gap: 1.2cqw; padding: 0 2.4cqw; min-height: 0; }
+.rail { display: flex; flex-direction: column; gap: .6cqh; }
+.rt { flex: 1; display: grid; place-items: center; background: color-mix(in srgb, var(--tc) 38%, #101215); color: #dfe3e9; border-radius: .8cqh; }
+.rt svg { width: 5.4cqw; height: 5.4cqw; }
+.rt.on { background: var(--tc); color: #fff; box-shadow: inset 0 0 0 .5cqh rgba(255, 255, 255, .55); }
+.groups, .items { display: flex; flex-direction: column; gap: .8cqh; min-width: 0; }
+.mg, .mi { height: 10.4cqh; display: flex; align-items: center; gap: 1.6cqw; padding: 0 1.6cqw; border-radius: .8cqh; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 5.9cqh; }
+.mg { color: #e9ecf1; }
+.mg .num { display: inline-grid; place-items: center; min-width: 6.2cqh; height: 6.2cqh; background: #4a515c; color: #fff; border-radius: .6cqh; font-size: 4.6cqh; }
+.mg.on { background: var(--sel); }
+.mg.on .num { background: #fff; color: var(--sel); }
+.mg.open { background: color-mix(in srgb, var(--sel) 55%, #15181c); }
+.items { background: #15181d; border-radius: 1cqh; padding: .8cqh; }
+.mi { color: #cfd5dd; font-weight: 600; }
+.mi.on { background: var(--sel); color: #fff; box-shadow: 0 0 0 .5cqh var(--sel-hi); }
+.scr .mf { display: flex; justify-content: flex-end; gap: 4cqw; padding: 1.6cqh 3cqw 2cqh; font-size: 5cqh; color: #aab1bc; }
+.pick { position: absolute; right: 2.4cqw; top: 13cqh; bottom: 11cqh; width: 47cqw; background: #12151a; border: .4cqh solid #47505e; border-radius: 1.6cqh; box-shadow: 0 1.6cqh 5cqh rgba(0, 0, 0, .7); padding: 2cqh 1.6cqw; display: flex; flex-direction: column; gap: .8cqh; animation: pop .22s ease-out; }
+@keyframes pop { from { transform: scale(.96); opacity: 0; } }
+.ph { font-size: 5.4cqh; color: #aeb6c2; padding: 0 1.2cqw 1cqh; border-bottom: .3cqh solid #2c323b; margin-bottom: .6cqh; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.po { display: flex; justify-content: space-between; align-items: center; padding: 0 1.6cqw; height: 9.4cqh; border-radius: .8cqh; font-size: 5.8cqh; color: #d6dbe2; white-space: nowrap; }
+.po.on { background: var(--sel); color: #fff; box-shadow: 0 0 0 .5cqh var(--sel-hi); }
+.po i { font-style: normal; font-weight: 900; }
+.pr { display: flex; justify-content: space-between; gap: 2cqw; padding: 1.2cqh 1.2cqw; font-size: 5.2cqh; border-bottom: .2cqh solid #222730; white-space: nowrap; }
+.pr span { color: #aeb6c2; overflow: hidden; text-overflow: ellipsis; }
+.pr b { color: var(--sel-hi); }
+
+/* info (live view) screen */
+.scr.info { background: radial-gradient(120% 90% at 60% 30%, #2a3a4a 0%, #16202b 45%, #0a0e13 100%); }
+.it { display: flex; gap: 4.5cqw; padding: 2.6cqh 3cqw; font-size: 5.6cqh; }
+.it .bat { margin-left: auto; }
+.im { position: relative; flex: 1; }
+.mode { position: absolute; left: 3cqw; top: 2cqh; display: flex; flex-direction: column; align-items: flex-start; gap: .8cqh; }
+.mode b { font-size: 11cqh; line-height: 1; }
+.mode .mr { font-size: 4.6cqh; background: var(--sel); padding: .4cqh 1.2cqw; border-radius: .6cqh; }
+.mode small { font-size: 4.4cqh; color: #b9c1cc; }
+.iright { position: absolute; right: 3cqw; top: 1cqh; display: flex; flex-direction: column; align-items: flex-end; gap: 1.2cqh; font-size: 4.8cqh; }
+.iright span { background: rgba(0, 0, 0, .35); padding: .2cqh 1cqw; border-radius: .5cqh; }
+.frame { position: absolute; left: 50%; top: 50%; width: 26cqw; height: 34cqh; transform: translate(-50%, -50%); }
+.frame i { position: absolute; width: 4cqw; height: 6cqh; border: .5cqh solid #e9edf2; }
+.frame i:nth-child(1) { left: 0; top: 0; border-right: 0; border-bottom: 0; }
+.frame i:nth-child(2) { right: 0; top: 0; border-left: 0; border-bottom: 0; }
+.frame i:nth-child(3) { left: 0; bottom: 0; border-right: 0; border-top: 0; }
+.frame i:nth-child(4) { right: 0; bottom: 0; border-left: 0; border-top: 0; }
+.ib { display: flex; justify-content: center; gap: 2.4cqw; padding: 1.6cqh 3cqw 2.8cqh; font-size: 6.2cqh; }
+.ib span { border: .35cqh solid #cfd5dd; padding: .4cqh 2cqw; border-radius: .5cqh; }
+.chg { color: var(--sel-hi); border-color: var(--sel-hi) !important; }
+.empty { margin: auto; text-align: center; font-size: 7cqh; color: #dfe3e9; padding: 0 6cqw; }
+.empty small { color: #9aa3af; font-size: 5.4cqh; }
+
+/* register / drive screens */
+.rgrid { flex: 1; display: grid; grid-template-columns: 1fr 1fr; grid-auto-flow: column; grid-template-rows: repeat(5, 1fr); gap: 1cqh 2cqw; padding: 1cqh 3cqw; }
+.rs { display: flex; gap: 3cqw; align-items: center; padding: 0 2cqw; border-radius: .8cqh; background: #15181d; font-size: 5.8cqh; }
+.rs span:first-child { color: #9aa3af; min-width: 10cqw; }
+.rs.on { background: var(--sel); box-shadow: 0 0 0 .5cqh var(--sel-hi); }
+.rs.on span { color: #fff; }
+.dlist { padding: 1cqh 18cqw; display: flex; flex-direction: column; gap: .8cqh; }
+
+/* card */
+.card { background: var(--panel); border: 1px solid var(--line); border-radius: var(--r); padding: 20px; }
+.card h2 { margin: 6px 0 12px; font-size: 25px; line-height: 1.2; letter-spacing: -.01em; }
+.tag { font-size: 12px; font-weight: 700; vertical-align: middle; color: var(--ok); border: 1px solid currentColor; border-radius: 99px; padding: 1px 8px; }
+.phases { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 16px; }
+.ph { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; padding: 8px; border-radius: 10px; border: 1px solid var(--line); background: var(--panel2); text-align: left; }
+.ph .pn { width: 20px; height: 20px; border-radius: 50%; display: grid; place-items: center; font-size: 12px; font-weight: 800; background: #2b3039; color: var(--muted); }
+.ph .pt { font-size: 12px; font-weight: 650; color: var(--muted); line-height: 1.15; }
+.ph .bar { width: 100%; height: 3px; background: #2b3039; border-radius: 9px; overflow: hidden; }
+.ph .bar i { display: block; height: 100%; background: var(--ok); }
+.ph.cur { border-color: var(--accent); background: var(--accent-soft); }
+.ph.cur .pn { background: var(--accent); color: var(--accent-ink); }
+.ph.cur .pt { color: var(--text); }
+.meta { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--muted); flex-wrap: wrap; }
+.meta .kind { margin-left: auto; color: var(--faint); }
+.pchip { font-weight: 700; padding: 2px 9px; border-radius: 99px; font-size: 12px; }
+.pchip.still { background: rgba(124, 196, 255, .16); color: var(--accent); }
+.pchip.movie { background: rgba(185, 163, 255, .16); color: var(--movie); }
+.crumbs { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-bottom: 12px; }
+.chip { font-size: 13px; padding: 3px 9px; border-radius: 8px; background: var(--panel2); border: 1px solid var(--line); }
+.chip.tab { border-color: color-mix(in srgb, var(--tc) 70%, transparent); background: color-mix(in srgb, var(--tc) 22%, transparent); font-weight: 650; }
+.chip.item { font-weight: 700; }
+.chip.mode { color: var(--muted); }
+.sep { color: var(--faint); }
+.same { font-size: 13px; color: var(--ok); margin: -4px 0 10px; }
+ul.set { list-style: none; margin: 0 0 12px; padding: 0; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
+ul.set li { display: flex; justify-content: space-between; gap: 14px; padding: 10px 14px; border-top: 1px solid var(--line); }
+ul.set li:first-child { border-top: 0; }
+ul.set li span { color: var(--muted); }
+ul.set li b { color: var(--accent); text-align: right; }
+.how { font-size: 13px; color: var(--muted); margin: 0 0 10px; line-height: 1.6; }
+.how b { color: var(--text); font-weight: 650; }
+.how .k { display: inline-grid; place-items: center; width: 18px; height: 18px; border-radius: 50%; background: var(--accent); color: var(--accent-ink); font-size: 11px; font-weight: 800; margin: 0 3px 0 6px; }
+.how .k:first-child { margin-left: 0; }
+.why { font-size: 14px; color: #b7bec9; margin: 0 0 14px; }
+.nav { display: flex; gap: 8px; align-items: center; margin-top: 6px; }
+.nav .primary { margin-left: auto; }
+.btn { border-radius: 10px; padding: 10px 16px; font-weight: 700; border: 1px solid var(--line); background: var(--panel2); }
+.btn.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+.btn.primary:hover { filter: brightness(1.07); }
+.btn.ghost:hover { border-color: #3a414c; }
+.btn.small { padding: 8px 11px; font-size: 13px; }
+.btn:disabled { opacity: .35; cursor: default; }
+
+/* my camera */
+.banks { display: flex; flex-direction: column; gap: 8px; margin-bottom: 14px; }
+.bk { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; }
+.bl { grid-column: 1 / -1; font-size: 12px; color: var(--muted); font-weight: 650; margin-top: 2px; }
+.mrb { display: flex; align-items: center; gap: 7px; padding: 7px 9px; border-radius: 9px; border: 1px solid var(--line); background: var(--panel2); font-size: 13px; color: #c6ccd5; min-width: 0; text-align: left; }
+.mrb span:last-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mrb .n { font-size: 14px; font-weight: 800; color: var(--text); }
+.mrb.on { border-color: var(--accent); background: var(--accent-soft); color: var(--text); }
+.mrb.rsv { opacity: .5; }
+.use { font-size: 14px; color: #c3c9d2; margin: 0 0 8px; }
+.use b { color: var(--muted); font-weight: 600; margin-right: 4px; }
+table.spec { width: 100%; border-collapse: collapse; font-size: 14px; }
+table.spec th { text-align: left; font-weight: 500; color: var(--muted); padding: 6px 0; border-top: 1px solid var(--line); width: 42%; }
+table.spec td { padding: 6px 0; border-top: 1px solid var(--line); font-weight: 650; }
+table.spec tr.diff td::before, .hint .dot { content: ''; display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: var(--accent); margin-right: 7px; vertical-align: middle; }
+.hint { font-size: 12.5px; color: var(--faint); margin: 10px 0 0; }
+.hint.warn { color: var(--warn); }
+.below { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; margin-top: 26px; }
+.panel { background: var(--panel); border: 1px solid var(--line); border-radius: var(--r); padding: 18px; }
+.panel h3 { margin: 0 0 10px; font-size: 17px; }
+table.pick-t { width: 100%; border-collapse: collapse; font-size: 14px; }
+table.pick-t td { padding: 7px 6px 7px 0; border-top: 1px solid var(--line); vertical-align: top; }
+table.pick-t td.m { color: var(--faint); font-size: 12.5px; }
+.lnk { border: 0; background: none; padding: 0; color: var(--accent); font-weight: 650; text-align: left; }
+.lnk:hover { text-decoration: underline; }
+
+/* buttons view */
+.seg { display: inline-flex; background: var(--panel2); border: 1px solid var(--line); border-radius: 10px; padding: 3px; margin-bottom: 8px; }
+.seg button { border: 0; background: none; padding: 6px 14px; border-radius: 8px; color: var(--muted); font-weight: 650; }
+.seg button.on { background: var(--text); color: var(--bg); }
+.big { font-size: 18px; margin: 0 0 8px; }
+.clist { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+.cl { font-size: 12.5px; padding: 5px 9px; border-radius: 8px; border: 1px solid var(--line); background: var(--panel2); color: #c6ccd5; }
+.cl.on { border-color: var(--accent); color: var(--accent); }
+
+/* find */
+#q { width: 100%; padding: 12px 14px; border-radius: 10px; border: 1px solid var(--line); background: var(--panel2); color: var(--text); font: inherit; }
+#q:focus, textarea:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
+.res { display: flex; flex-direction: column; gap: 4px; margin: 10px 0; max-height: 46vh; overflow: auto; }
+.r { display: grid; grid-template-columns: 30px 1fr; align-items: center; text-align: left; border: 1px solid transparent; background: none; border-radius: 9px; padding: 7px 8px; }
+.r:hover, .r.on { background: var(--panel2); border-color: var(--line); }
+.r.on { border-color: var(--accent); }
+.r > span { grid-row: span 2; color: var(--accent); font-weight: 800; font-size: 13px; }
+.r small { color: var(--faint); font-size: 12px; }
+details.follow { margin-top: 14px; border-top: 1px solid var(--line); padding-top: 12px; }
+details.follow summary { cursor: pointer; font-weight: 700; }
+textarea { width: 100%; border-radius: 10px; border: 1px solid var(--line); background: var(--panel2); color: var(--text); font: 13px/1.5 ui-monospace, "SF Mono", Menlo, monospace; padding: 10px; resize: vertical; margin-bottom: 8px; }
+code { background: var(--panel2); padding: 1px 5px; border-radius: 5px; font-size: 12.5px; }
+.fbar { display: flex; justify-content: space-between; align-items: center; font-weight: 700; color: var(--accent); margin-bottom: 12px; }
+
+/* overlays */
+.overlay { position: fixed; inset: 0; z-index: 50; background: rgba(5, 6, 8, .78); display: grid; place-items: center; padding: 20px; }
+.zbox { position: relative; width: min(94vw, 1100px); aspect-ratio: 580 / 336; container-type: size; border-radius: 10px; overflow: hidden; border: 10px solid #101214; box-shadow: 0 20px 80px rgba(0, 0, 0, .6); }
+.zclose, .dclose { position: absolute; top: 14px; right: 18px; border: 0; background: var(--panel); color: var(--text); width: 36px; height: 36px; border-radius: 50%; font-size: 18px; }
+.drawer { position: fixed; top: 0; right: 0; bottom: 0; width: min(440px, 100vw); background: var(--panel); border-left: 1px solid var(--line); overflow: auto; padding: 20px 18px 40px; }
+.drawer h3 { margin: 4px 0 8px; }
+.drawer h4 { margin: 16px 0 6px; font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: var(--faint); }
+.sl { display: grid; grid-template-columns: 28px 1fr; width: 100%; text-align: left; border: 0; background: none; padding: 6px 6px; border-radius: 8px; font-size: 14px; }
+.sl:hover { background: var(--panel2); }
+.sl.cur { background: var(--accent-soft); }
+.sl .ck { grid-row: span 2; width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; font-size: 11px; font-weight: 800; background: var(--panel2); color: var(--muted); }
+.sl.done .ck { background: var(--ok); color: #062014; }
+.sl small { color: var(--faint); font-size: 12px; }
+
+@media (max-width: 1080px) {
+  .stage { grid-template-columns: 1fr; }
+  .camcol { position: static; }
+  .topwrap svg { width: 72%; }
+  .below { grid-template-columns: 1fr; }
+}
+@media (max-width: 640px) {
+  .mscreen { display: block; position: relative; width: 100%; aspect-ratio: 580 / 336; margin-top: 10px; border: 6px solid #101214; border-radius: 10px; overflow: hidden; }
+  .mscreen .screen { left: 0; top: 0; width: 100%; height: 100%; }
+  .scrtools .zoom { display: none; }
+  .brand span { display: none; }
+  header { flex-wrap: wrap; gap: 8px; padding: 10px 12px; }
+  nav.tabs { order: 3; width: 100%; justify-content: space-between; }
+  nav.tabs button { padding: 7px 10px; }
+  main { padding: 12px; }
+  .topwrap svg { width: 100%; }
+  .card { padding: 16px; }
+  .phases .pt { font-size: 11px; }
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">α7R VI Setup <span>· Jamie's camera</span></div>
+  <nav class="tabs" aria-label="Sections">
+    <button data-v="setup" class="on">Setup</button>
+    <button data-v="camera">My camera</button>
+    <button data-v="buttons">Buttons</button>
+    <button data-v="find">Find</button>
+  </nav>
+  <div class="progress"><div id="prog" title="Steps done"></div><button id="reset" title="Clear checkmarks">Reset</button></div>
+</header>
+<main>
+  <section id="v-setup" class="view"></section>
+  <section id="v-camera" class="view" hidden></section>
+  <section id="v-buttons" class="view" hidden></section>
+  <section id="v-find" class="view" hidden></section>
+</main>
+<div id="zoom" class="overlay" hidden><button class="zclose" aria-label="Close">✕</button><div class="zbox"><div class="zbody"></div></div></div>
+<div id="steps" class="overlay" hidden style="place-items: stretch; padding: 0;"><div class="drawer"><button class="dclose" aria-label="Close">✕</button><h3>All steps</h3><div class="dbody"></div></div></div>
+<script>
+const TREE_RAW=[{"name":"My Menu","groups":[["My Menu Setting",["Add Item","Sort Item","Delete Item","Delete Page","Delete All","Display From My Menu"]]]},{"name":"Main","groups":[]},{"name":"Shooting","groups":[["Image Quality/Rec",["+JPEG/HEIF Switch","+Image Quality Settings","+Aspect Ratio","▸ File Format","Movie Settings","-S&Q Settings","-Time-lapse Settings","-4K angle of view Priority","-Log Shooting Setting","-Proxy Settings","APS-C S35 Shooting","+Long Exposure NR","+High ISO NR","+HLG Still Image","+Color Space","Lens Compensation"]],["Media",["Format","Rec. Media Settings","Recover Image DB"]],["File",["+File/Folder Settings","+Select REC Folder","+Create New Folder","+IPTC Information","+Copyright Info","Write Serial Number","-File Settings"]],["Shooting Mode",["-Exposure Ctrl Type","Camera Set. Memory","Change Title","Automatic Update","Shoot Mode","+▣ Shoot Mode Limit","-▸ Shoot Mode Limit","-S&Q Shoot Mode Limit","-TL Shoot Mode Limit","+Reg. Custom Shoot Set"]],["Drive Mode",["+Drive Mode","+Drive Mode Limit","+Cont. Shooting Speed","+Cnt Sht Spd Bst Settings","+Pre-Capture Settings","+Bracket Settings","+Interval Shoot Func."]],["Composite RAW Sht.",["+Pixel Shift Multi Shoot.","+NR Shooting Settings","+Shooting for HDR Set"]],["Shutter/Silent",["Silent Mode Settings","+Shutter Type","+e-Front Curtain Shut.","+Release Lag/Start Disp.","Release w/o Lens","+Release w/o Card","Anti-flicker Set."]],["Audio Recording",["-Audio Recording","-Audio Rec Level","-Audio Out Timing","-Audio NR Settings","-Shoe Audio Set."]],["TC/UB",["-Time Code Preset","-User Bit Preset","-Time Code Format","-Time Code Run","-Time Code Make","-User Bit Time Rec"]],["Image Stabilization",["+SteadyShot","-SteadyShot","SteadyShot Adjust.","Focal Length","-Framing Stabilizer"]],["Zoom",["Zoom","Zoom Range","Custom Key Z. Speed","Remote Zoom Speed"]],["Shooting Display",["Grid Line Display","Grid Line Type","+Live View Display Set.","-Emphasized REC Display","+Bright Monitoring"]],["Marker Display",["+Aspect Marker","+Aspect Marker Type","+Aspect Marker Level","-Marker Display","-Center Marker","-Aspect Marker","-Safety Zone","-Guideframe"]],["Shooting Option",["-Self-timer","-Auto Framing Settings","-AutoCreateStillImage","-Shot Marks after still img crt","+Selection/Memo Shot"]]]},{"name":"Exposure/Color","groups":[["Exposure",["+BULB Timer Settings","-Auto Slow Shutter","ISO","ISO Range Limit","+ISO AUTO Min. SS","-Dual Gain Shooting","-Auto/Manual Swt. Set."]],["Exposure Comp.",["Exposure Comp.","Exposure step","Exposure Std. Adjust"]],["Metering",["Metering Mode","Face Priority in Multi Metering","Spot Metering Point","+AEL w/ Shutter"]],["Flash",["+Flash Mode","+Flash Comp.","+Exp.comp.set","+Wireless Flash","+Red Eye Reduction","+External Flash Set.","+Reg. Flash Shooting Set"]],["White Balance",["White Balance","Priority Set in AWB","+Shutter AWB Lock","-Shockless WB","WB Capt. Frame Size"]],["Color/Tone",["D-Range Optimizer","Creative Look","Picture Profile","-Select LUT","-Manage User LUTs","Soft Skin Effect"]],["Zebra Display",["Zebra Display","Zebra Level"]]]},{"name":"Focus","groups":[["AF/MF",["Focus Mode","+Priority Set in AF-S","+Priority Set in AF-C","+AF Lvl for Crossing","+AF Trk for Spd Chng","+AF Illuminator","+Aperture Drive in AF","Preset Focus/Zoom","+AF w/ Shutter","+Full Time DMF","-AF Transition Speed","-AF Subj. Shift Sensitivity","-AF Assist"]],["Focus Area",["Focus Area","Focus Area Limit","+Switch V/H AF Area","Focus Area Color","+AF Area Registration","+Del. Regist. AF Area","+AF Area Auto Clear","+Area Disp. dur Tracking","+AF-C Area Display","+Phase Detect. Area","Circ. of Focus Point","AF Frame Move Amt"]],["Subject Recognition",["Subject Recog in AF","Recognition Target","Recog Trgt Select Set","Right/Left Eye Select","+Sbj Recog Frm Disp.","-Sbj Recog Frm Disp.","Face Memory","Regist. Face Priority"]],["Focus Assistant",["-Focus Map","+Auto Magnifier in MF","Focus Magnifier","Focus Magnif. Time","+Initial Focus Mag.","+AF in Focus Mag.","-Initial Focus Mag."]],["Peaking Display",["Peaking Display","Peaking Level","Peaking Color"]]]},{"name":"Playback","groups":[["Playback Target",["Play Set of Multi. Media","Disp Set of Multi Media","Playback Filter Condition","Image Order"]],["Magnification",["Enlarge Image","Enlarge Initial Mag.","Enlarge Initial Position"]],["Selection/Memo",["Protect","Rating","Rating Set(Custom Key)","Clip Flag"]],["Delete",["Delete","Delete pressing twice","Delete confirm.","Delete Slot1/2","Initial Pos. When Exec"]],["Edit",["Crop","Rotate","Copy","Photo Capture","Create Still Image","Shot Marks after still img crt","JPEG/HEIF Switch"]],["Viewing",["Cont. Play for Interval","Play Speed for Interval","Slide Show"]],["Playback Option",["Image Index","Display as Group","Display Rotation","Focus Frame Display","Aspect Marker Disp.","Disp Specified Time Img.","Image Jump Setting"]]]},{"name":"Network","groups":[["Cnct./Remote Sht.",["Smartphone Connection","Remote Shoot Function","Select on Cam & Send","Reset Transfer Status","Cnct. while Power OFF","Remote Shoot Setting"]],["FTP Transfer",["FTP Transfer Func."]],["Streaming",["Network Streaming","USB Streaming"]],["Creators' Cloud",["Cloud Connection","Cloud Information"]],["Wi-Fi",["Wi-Fi Connect","WPS Push","Access Point Set.","Wi-Fi Frequency Band","Display Wi-Fi Info.","SSID/PW Reset"]],["Bluetooth",["Bluetooth Function","Pairing","Manage Paired Device","Bluetooth Rmt Ctrl","Disp Device Address"]],["Wired LAN",["IP Address Setting","Display Wired LAN Info."]],["USB LAN/Tethering",["USB LAN Connection","USB LAN Disconnection","Tethering Connection","Tethering Disconnection","USB LAN/Teth Cnct"]],["Network Option",["Airplane Mode","Edit Device Name","Import Root Certificate","Access Authen. Settings","Access Authen. Info","Wi-Fi Direct Settings","Reset Network Set."]]]},{"name":"Setup","groups":[["Area/Date",["Language","Area/Date/Time Setting","NTSC/PAL Selector"]],["Reset/Save Settings",["Setting Reset","Save/Load Settings"]],["Operation Customize",["▣ Custom Key/Dial Set.","▸ Custom Key/Dial Set.","▷ Custom Key Setting","◈ Fn Menu Settings","▷ Fn Menu Settings","▣ DISP (Screen Display)","▸ DISP (Screen Display)","Different Set for Still/Mv","REC w/ Shutter","Shot Mark with Shutter Button","Zoom Ring Rotate"]],["Dial Customize",["▣ Custom Key/Dial Set.","▸ Custom Key/Dial Set.","My Dial Settings","Av/Tv Rotate","Function Ring(Lens)","Lock Operation Parts"]],["Touch Operation",["Touch Operation","Touch Panel/Pad","Touch Panel Settings","Touch Pad Settings","Touch Sensitivity"]],["Accessibility",["Screen Reader","Enlarge Screen","Mode Dial Control Set"]],["Finder/Monitor",["Select Finder/Monitor","Monitor Brightness","Viewfinder Bright.","Finder Color Temp.","VF HDR Display","Viewfinder Magnifi.","Monitor Disp Quality","VF Display Quality","Finder Frame Rate","Monitor Flip Direction","Vertical Display"]],["Display Option",["TC/UB Disp. Setting","Gamma Display Assist","Gamma Disp. Assist Typ.","Display LUT","Shoot. Timing Display","Remain Shoot Display","Auto Review","Shoot Mode Sel. Screen"]],["Power Setting Option",["Battery Information","Monitor Low Bright","Viewfinder Low Bright","Monitor Off","Power Save","Power Save by Monitor","Auto Power OFF Temp."]],["Sound Option",["Playback/Monitor. Vol.","4ch Audio Monitoring","Audio Signal(Shooting)","Audio Signal(Start/End)","Audio Signal Volume"]],["USB",["USB Cnct Mode (PORT1)","USB Cnct Mode (PORT2)","USB LUN Setting","USB Power Supply"]],["External Output",["HDMI Resolution","HDMI Output Settings","HDMI Info. Display","CTRL FOR HDMI"]],["Setup Option",["Illumination Settings","REC Lamp","Video Light Mode","Anti-dust Function","Auto Pixel Mapping","Pixel Mapping","Version","Display Serial Number","Privacy Notice","Certification Logo"]]]}];
+</script>
+<script>
+/* α7R VI Setup — data
+   Menu tree: Sony ILCE-7RM6 Help Guide, list of menu items (tree.js).
+   Presets and steps: Jamie's plan (Dec 2026). */
+
+const TAB_META = {
+  'My Menu':        { short: '★',  color: '#6b7280', icon: 'star' },
+  'Main':           { short: 'Main', color: '#5b6472', icon: 'home' },
+  'Shooting':       { short: 'Shoot', color: '#b0444c', icon: 'cam' },
+  'Exposure/Color': { short: 'Exp', color: '#a1477f', icon: 'exp' },
+  'Focus':          { short: 'AF', color: '#6a53b3', icon: 'af' },
+  'Playback':       { short: '▶', color: '#3a68ad', icon: 'play' },
+  'Network':        { short: 'Net', color: '#3b8a5a', icon: 'globe' },
+  'Setup':          { short: 'Setup', color: '#8a7d3c', icon: 'tool' },
+};
+
+/* Build the per-mode menu tree. '+' = Still only, '-' = Movie only. */
+function cleanName(n) { return n.replace(/^[+-]/, ''); }
+function buildTree(mode) {
+  return TREE_RAW.map(t => {
+    let groups = t.groups.map(([name, items]) => [name, items
+      .filter(n => !(mode === 'Still' && n[0] === '-') && !(mode === 'Movie' && n[0] === '+'))
+      .map(cleanName)]).filter(g => g[1].length);
+    if (t.name === 'My Menu') groups = [['My Menu1', MY_MENU_ITEMS.slice()], ...groups];
+    if (t.name === 'Main') groups = [['Main 1', ['Shooting setting list']]];
+    return { name: t.name, groups };
+  });
+}
+const MY_MENU_ITEMS = ['Camera Set. Memory', 'Shoot Mode', 'Drive Mode', 'SteadyShot', 'Zebra Display'];
+
+/* Display name for items that carry Sony's mode icons. */
+function displayName(n) {
+  return n.replace(/^▣ (.*)$/, '$1 (Still)').replace(/^▸ File Format$/, 'File Format (Movie)')
+          .replace(/^▸ (.*)$/, '$1 (Movie)').replace(/^▷ (.*)$/, '$1 (Playback)').replace(/^◈ (.*)$/, '$1');
+}
+
+/* Value choices shown in the on-screen option list. */
+const OPTIONS = {
+  'JPEG/HEIF Switch': ['JPEG', 'HEIF(4:2:0)', 'HEIF(4:2:2)'],
+  'File Format': ['RAW', 'RAW & HEIF', 'HEIF'],
+  'RAW File Type': ['Lossless Comp', 'Compressed(HQ)', 'Compressed'],
+  'HEIF Quality': ['Extra fine', 'Fine', 'Standard', 'Light'],
+  'HEIF Image Size': ['L: 66M', 'M: 28M', 'S: 17M'],
+  'File Format (Movie)': ['XAVC HS 8K', 'XAVC HS 4K', 'XAVC S 4K', 'XAVC S HD', 'XAVC S-I 4K', 'XAVC S-I HD'],
+  'Rec Frame Rate': ['120p', '60p', '30p', '24p'],
+  'Automatic Update': ['On', 'Off'],
+  'Release w/o Card': ['Enable', 'Disable'],
+  'Grid Line Display': ['On', 'Off'],
+  'Focus Mode': ['AF-S', 'AF-A', 'AF-C', 'DMF', 'MF'],
+  'Focus Mode (Movie)': ['AF-C', 'MF'],
+  'ISO AUTO Min. SS': ['SLOWER', 'SLOW', 'STD', 'FAST', 'FASTER', '1/250'],
+  'Exposure Ctrl Type': ['P/A/S/M Mode', 'Flexible Exp. Mode'],
+  'Shutter Type': ['Auto', 'Mechanical Shutter', 'Electronic Shutter'],
+  'SteadyShot': ['On', 'Off'],
+  'Creative Look': ['ST', 'PT', 'NT', 'VV', 'VV2', 'FL', 'FL2', 'FL3', 'IN', 'SH', 'BW', 'SE'],
+  'Picture Profile': ['Off', 'PP1', 'PP2', 'PP3', 'PP4', 'PP5', 'PP6', 'PP10', 'PP11', 'PPLUT'],
+  'Select LUT': ['S-Log3', 's709', '709(800%)', 'User1'],
+  'Focus Area': ['Wide', 'Zone', 'Center Fix', 'Spot: M', 'Expand Spot', 'Tracking: Spot M'],
+  'Recognition Target': ['Auto', 'Human', 'Animal/Bird', 'Animal', 'Bird', 'Insect', 'Car/Train', 'Airplane'],
+  'Auto Review': ['10 Sec', '5 Sec', '2 Sec', 'Off'],
+  'Audio Signal(Shooting)': ['On:all', 'On:w/o shutter', 'On:shutter only', 'Off'],
+  'Display LUT': ['On', 'Off'],
+  'Dual Gain Shooting': ['On', 'Off'],
+  '4K angle of view Priority': ['On', 'Off'],
+  'Zebra Display': ['On', 'Off'],
+  'Zebra Level': ['70', '75', '80', '85', '90', '95', '100', '100+'],
+  'Drive Mode': ['Single Shooting', 'Cont. Shooting', 'Self-timer(Single)', 'Self-timer(Cont)', 'Cont. Bracket', 'Single Bracket'],
+  'NTSC/PAL Selector': ['NTSC', 'PAL'],
+};
+
+/* Sub-entry → the menu item that holds it (for search and "follow a list"). */
+const ALIASES = {
+  'File Format': ['Shooting', 'Image Quality/Rec', 'Image Quality Settings', 'Still'],
+  'RAW File Type': ['Shooting', 'Image Quality/Rec', 'Image Quality Settings', 'Still'],
+  'HEIF Quality': ['Shooting', 'Image Quality/Rec', 'Image Quality Settings', 'Still'],
+  'JPEG Quality': ['Shooting', 'Image Quality/Rec', 'Image Quality Settings', 'Still'],
+  'HEIF Image Size': ['Shooting', 'Image Quality/Rec', 'Image Quality Settings', 'Still'],
+  'Image Size': ['Shooting', 'Image Quality/Rec', 'Image Quality Settings', 'Still'],
+  'Codec': ['Shooting', 'Image Quality/Rec', '▸ File Format', 'Movie'],
+  'Rec Frame Rate': ['Shooting', 'Image Quality/Rec', 'Movie Settings', 'Movie'],
+  'Frame Rate': ['Shooting', 'Image Quality/Rec', 'Movie Settings', 'Movie'],
+  'Record Setting': ['Shooting', 'Image Quality/Rec', 'Movie Settings', 'Movie'],
+  'Bitrate': ['Shooting', 'Image Quality/Rec', 'Movie Settings', 'Movie'],
+  'Log Shooting': ['Shooting', 'Image Quality/Rec', 'Log Shooting Setting', 'Movie'],
+  'S-Log3': ['Shooting', 'Image Quality/Rec', 'Log Shooting Setting', 'Movie'],
+  'Color Gamut': ['Shooting', 'Image Quality/Rec', 'Log Shooting Setting', 'Movie'],
+  'Proxy Recording': ['Shooting', 'Image Quality/Rec', 'Proxy Settings', 'Movie'],
+  'S-Cinetone': ['Exposure/Color', 'Color/Tone', 'Picture Profile', 'Movie'],
+  'Burst': ['Shooting', 'Drive Mode', 'Drive Mode', 'Still'],
+  'Continuous Shooting': ['Shooting', 'Drive Mode', 'Drive Mode', 'Still'],
+  'Self-timer': ['Shooting', 'Drive Mode', 'Drive Mode', 'Still'],
+  'Bracketing': ['Shooting', 'Drive Mode', 'Bracket Settings', 'Still'],
+  'Electronic Shutter': ['Shooting', 'Shutter/Silent', 'Shutter Type', 'Still'],
+  'Silent': ['Shooting', 'Shutter/Silent', 'Silent Mode Settings', 'Still'],
+  'IBIS': ['Shooting', 'Image Stabilization', 'SteadyShot', 'Still'],
+  'Stabilization': ['Shooting', 'Image Stabilization', 'SteadyShot', 'Still'],
+  'Eye AF': ['Focus', 'Subject Recognition', 'Recognition Target', 'Still'],
+  'Subject Recognition': ['Focus', 'Subject Recognition', 'Recognition Target', 'Still'],
+  'Animal': ['Focus', 'Subject Recognition', 'Recognition Target', 'Still'],
+  'Bird': ['Focus', 'Subject Recognition', 'Recognition Target', 'Still'],
+  'Shot Mark': ['Setup', 'Operation Customize', '▸ Custom Key/Dial Set.', 'Movie'],
+  'Memory Recall': ['Shooting', 'Shooting Mode', 'Camera Set. Memory', 'Still'],
+  'MR': ['Shooting', 'Shooting Mode', 'Camera Set. Memory', 'Still'],
+  'Register': ['Shooting', 'Shooting Mode', 'Camera Set. Memory', 'Still'],
+  'Copyright': ['Shooting', 'File', 'Copyright Info', 'Still'],
+  'File Name': ['Shooting', 'File', 'File/Folder Settings', 'Still'],
+  'White Balance': ['Exposure/Color', 'White Balance', 'White Balance', 'Still'],
+  'LUT': ['Exposure/Color', 'Color/Tone', 'Select LUT', 'Movie'],
+  'Histogram': ['Setup', 'Operation Customize', '▣ DISP (Screen Display)', 'Still'],
+  'Level': ['Setup', 'Operation Customize', '▣ DISP (Screen Display)', 'Still'],
+  'Backup': ['Setup', 'Reset/Save Settings', 'Save/Load Settings', 'Still'],
+  'Factory Reset': ['Setup', 'Reset/Save Settings', 'Setting Reset', 'Still'],
+  'Date': ['Setup', 'Area/Date', 'Area/Date/Time Setting', 'Still'],
+  'Time Zone': ['Setup', 'Area/Date', 'Area/Date/Time Setting', 'Still'],
+  'Mic': ['Shooting', 'Audio Recording', 'Audio Rec Level', 'Movie'],
+  'Audio': ['Shooting', 'Audio Recording', 'Audio Rec Level', 'Movie'],
+  'Touch Tracking': ['Setup', 'Touch Operation', 'Touch Panel Settings', 'Still'],
+  'Beep': ['Setup', 'Sound Option', 'Audio Signal(Shooting)', 'Still'],
+  'Card': ['Shooting', 'Media', 'Rec. Media Settings', 'Still'],
+  'Slot': ['Shooting', 'Media', 'Rec. Media Settings', 'Still'],
+  'Format card': ['Shooting', 'Media', 'Format', 'Still'],
+  'Flexible Exposure': ['Shooting', 'Shooting Mode', 'Exposure Ctrl Type', 'Movie'],
+  'Auto ISO': ['Exposure/Color', 'Exposure', 'ISO', 'Still'],
+  'Super 35': ['Shooting', 'Image Quality/Rec', 'APS-C S35 Shooting', 'Movie'],
+  'APS-C': ['Shooting', 'Image Quality/Rec', 'APS-C S35 Shooting', 'Still'],
+};
+
+/* ---------- Presets (final camera state) ---------- */
+const PRESETS = [
+  { id: 'P1', mode: 'Still', mr: 1, name: 'Everyday', use: 'Walking around, travel, food, friends', avoid: 'Moving animals, tripod work',
+    s: { Mode: 'A', Aperture: 'f/4', Shutter: 'Auto (min 1/250)', ISO: 'Auto 100–12800', File: 'HEIF', 'RAW type': '—', 'HEIF quality': 'Extra fine', Drive: 'Single', 'Shutter type': 'Mechanical', SteadyShot: 'On', Look: 'ST', 'Focus area': 'Tracking: Spot M', Subject: 'Auto' } },
+  { id: 'P2', mode: 'Still', mr: 2, name: 'WildFast', use: 'Animals on the move, take-offs, action', avoid: 'Static scenes you will edit hard (use WildHQ)',
+    s: { Mode: 'M', Aperture: 'f/4.5', Shutter: '1/1000', ISO: 'Auto 100–12800', File: 'RAW & HEIF', 'RAW type': 'Compressed', 'HEIF quality': 'Fine', Drive: 'Cont. Hi+ (30 fps)', 'Shutter type': 'Electronic', SteadyShot: 'On', Look: 'ST', 'Focus area': 'Tracking: Spot M', Subject: 'Animal/Bird' } },
+  { id: 'P3', mode: 'Still', mr: 3, name: 'Tripod', use: 'Landscapes and cityscapes on a tripod', avoid: 'Handheld; moving water, crowds, wind',
+    s: { Mode: 'A', Aperture: 'f/8', Shutter: 'Auto', ISO: '100', File: 'RAW & HEIF', 'RAW type': 'Compressed(HQ)', 'HEIF quality': 'Extra fine', Drive: 'Self-timer 2 s', 'Shutter type': 'Mechanical', SteadyShot: 'Off', Look: 'ST', 'Focus area': 'Spot: M', Subject: 'Auto' } },
+  { id: 'P4', mode: 'Still', mr: 4, name: 'Portrait', use: 'A friend, a couple, a travel companion', avoid: 'Big groups (use Everyday at f/5.6)',
+    s: { Mode: 'A', Aperture: 'f/2.8', Shutter: 'Auto (min 1/250)', ISO: 'Auto 100–12800', File: 'RAW & HEIF', 'RAW type': 'Compressed(HQ)', 'HEIF quality': 'Extra fine', Drive: 'Single', 'Shutter type': 'Mechanical', SteadyShot: 'On', Look: 'PT', 'Focus area': 'Tracking: Spot M', Subject: 'Human' } },
+  { id: 'P5', mode: 'Still', mr: 5, name: 'Astro', reserved: true, use: 'Reserved for night sky', avoid: '—', s: {} },
+  { id: 'P6', mode: 'Still', mr: 6, name: 'WildHQ', use: 'Animals standing still, deep shade, heavy edits', avoid: 'Take-offs (use WildFast)',
+    s: { Mode: 'M', Aperture: 'f/4.5', Shutter: '1/500', ISO: 'Auto 100–12800', File: 'RAW & HEIF', 'RAW type': 'Compressed(HQ)', 'HEIF quality': 'Fine', Drive: 'Cont. Mid (15 fps)', 'Shutter type': 'Electronic', SteadyShot: 'On', Look: 'ST', 'Focus area': 'Tracking: Spot M', Subject: 'Animal/Bird' } },
+
+  { id: 'V1', mode: 'Movie', mr: 1, name: 'Log60', use: 'Main footage you will grade', avoid: 'Clips you want to share today (use Cine60)',
+    s: { Format: 'XAVC HS 4K', 'Frame rate': '60p', Bitrate: '100M 4:2:2 10bit', Profile: 'S-Log3 (Flexible ISO)', Shutter: '1/125', Aperture: 'f/4', ISO: 'Auto', 'Focus area': 'Wide', Subject: 'Auto', Zebra: 'On · 95', Proxy: 'Off', 'Dual Gain': 'Off' } },
+  { id: 'V2', mode: 'Movie', mr: 2, name: 'Wild60', use: 'Animal video, mostly with the 100–400', avoid: 'Still animals you want in detail (use WildHQ photo)',
+    s: { Format: 'XAVC HS 4K', 'Frame rate': '60p', Bitrate: '100M 4:2:2 10bit', Profile: 'S-Log3 (Flexible ISO)', Shutter: '1/125', Aperture: 'f/4.5', ISO: 'Auto', 'Focus area': 'Zone', Subject: 'Animal/Bird', Zebra: 'On · 95', Proxy: 'Off', 'Dual Gain': 'Off' } },
+  { id: 'V3', mode: 'Movie', mr: 3, name: 'Cine60', use: 'Ready to share, live-photo moments (Shot Mark)', avoid: 'Footage you plan to grade',
+    s: { Format: 'XAVC HS 4K', 'Frame rate': '60p', Bitrate: '100M 4:2:2 10bit', Profile: 'PP11 S-Cinetone', Shutter: '1/125', Aperture: 'f/4', ISO: 'Auto', 'Focus area': 'Wide', Subject: 'Auto', Zebra: 'Off', Proxy: 'Off', 'Dual Gain': 'Off' } },
+  { id: 'V4', mode: 'Movie', mr: 4, name: 'Slow120', use: 'Slow motion with sound (play at 50%)', avoid: 'Low light, long takes',
+    s: { Format: 'XAVC HS 4K', 'Frame rate': '120p', Bitrate: '280M 4:2:2 10bit', Profile: 'S-Log3 (Flexible ISO)', Shutter: '1/250', Aperture: 'f/4.5', ISO: 'Auto', 'Focus area': 'Zone', Subject: 'Animal/Bird', Zebra: 'On · 95', Proxy: 'Off (not at 120p)', 'Dual Gain': 'Off' } },
+  { id: 'V5', mode: 'Movie', mr: 5, name: 'Log8K', use: 'Max detail, reframe to 4K later', avoid: 'Low light, SD card',
+    s: { Format: 'XAVC HS 8K', 'Frame rate': '30p', Bitrate: '260M 4:2:2 10bit', Profile: 'S-Log3 (Flexible ISO)', Shutter: '1/60', Aperture: 'f/4', ISO: 'Auto', 'Focus area': 'Wide', Subject: 'Auto', Zebra: 'On · 95', Proxy: 'On · HS HD 16M', 'Dual Gain': 'Off' } },
+  { id: 'V6', mode: 'Movie', mr: 6, name: 'DG30', use: 'Sunsets, backlit skylines — extreme contrast', avoid: 'Fast pans, moving subjects',
+    s: { Format: 'XAVC S 4K', 'Frame rate': '30p', Bitrate: '140M 4:2:2 10bit', Profile: 'S-Log3 (Flexible ISO)', Shutter: '1/60', Aperture: 'f/4', ISO: 'Auto (Dual Gain range)', 'Focus area': 'Wide', Subject: 'Auto', Zebra: 'On · 95', Proxy: 'Off', 'Dual Gain': 'On' } },
+];
+const presetById = id => PRESETS.find(p => p.id === id);
+
+/* Settings that apply to every preset. */
+const UNIVERSAL = [
+  ['Photo format', 'HEIF (4:2:2)', 'Shooting › 1 Image Quality/Rec'],
+  ['Cards', 'Both banks → Slot 1 (CFexpress). Auto switch off', 'Shooting › 2 Media'],
+  ['File names', 'JL6 (photos) · JL6_ (video)', 'Shooting › 3 File'],
+  ['Copyright', 'Jamie Li', 'Shooting › 3 File'],
+  ['Automatic Update', 'Off — presets only change when you re-register', 'Shooting › 4 Shooting Mode'],
+  ['Release without card', 'Disabled', 'Shooting › 7 Shutter/Silent'],
+  ['Grid', 'Rule of thirds', 'Shooting › 12 Shooting Display'],
+  ['Focus', 'AF-C, half-press shutter', 'Focus › 1 AF/MF'],
+  ['Lens button', 'Full frame ⇄ APS-C', 'Setup › 3 Operation Customize'],
+  ['C3 in Movie', 'Add Shot Mark (live-photo moments)', 'Setup › 3 Operation Customize'],
+  ['DISP', 'Histogram & level on screen and viewfinder', 'Setup › 3 Operation Customize'],
+  ['Still / Movie', 'Exposure, ISO, WB, PP, focus mode kept separate', 'Setup › 3 Operation Customize'],
+  ['Touch', 'Tap to track', 'Setup › 5 Touch Operation'],
+  ['Auto review', 'Off', 'Setup › 8 Display Option'],
+  ['Shooting sounds', 'Off', 'Setup › 10 Sound Option'],
+  ['Movie exposure', 'Flexible: aperture + shutter manual, ISO auto', 'Shooting › 4 / Exposure/Color › 1'],
+  ['Mic', 'Insta360 receiver → MIC jack, camera level low', 'Shooting › 8 Audio Recording'],
+];
+
+/* Situation → preset */
+const PICKER = [
+  ['Walking around, unplanned', 'P1', 'V1'],
+  ['A live-photo moment to share', null, 'V3'],
+  ['Animal moving or about to fly', 'P2', 'V2'],
+  ['Animal standing still, deep shade', 'P6', 'V2'],
+  ['Sunrise / sunset on a tripod', 'P3', 'V6'],
+  ['Fast pan in high contrast', null, 'V1'],
+  ['Waves, splashes, running dog', 'P2', 'V4'],
+  ['Landscape you may reframe later', 'P3', 'V5'],
+  ['A friend or a couple', 'P4', 'V3'],
+];
+
+/* ---------- Physical controls ----------
+   view: where it is drawn. x,y in that view's coordinates. */
+const CONTROLS = {
+  MENU:   { short: 'MENU', lbl: [232, 268, "middle"], name: 'MENU button', view: 'rear', x: 232, y: 214, still: 'Opens the menu.', movie: 'Opens the menu.' },
+  C3:     { short: 'C3', name: 'C3', view: 'rear', x: 126, y: 214, still: 'Focus Mode (factory).', movie: 'Add Shot Mark1 — press while recording to mark a live-photo moment.' },
+  EVF:    { short: 'viewfinder', lbl: [510, 290, "middle"], name: 'Viewfinder', view: 'rear', x: 510, y: 140, still: 'Eye sensor switches the display here automatically.', movie: 'Same as Still.' },
+  C1:     { short: 'C1', name: 'C1', view: 'rear', x: 742, y: 214, still: 'White Balance (factory).', movie: 'Hold: ISO Auto ⇄ Manual (Flexible Exp.).' },
+  AFON:   { short: 'AF-ON', lbl: [868, 270, "middle"], name: 'AF-ON', view: 'rear', x: 868, y: 214, still: 'Focus without pressing the shutter.', movie: 'Focus / tracking on demand.' },
+  AEL:    { short: 'AEL', name: 'AEL', view: 'rear', x: 1066, y: 214, still: 'Hold to lock exposure.', movie: 'Hold to lock exposure.' },
+  JOY:    { short: 'joystick', lbl: [826, 330, "end"], name: 'Multi-selector (joystick)', view: 'rear', x: 878, y: 342, still: 'Move the focus point. Press: back to center.', movie: 'Move the focus point.' },
+  FN:     { short: 'Fn', lbl: [830, 424, "end"], name: 'Fn', view: 'rear', x: 868, y: 420, still: 'Quick menu of 12 common settings.', movie: 'Movie quick menu.' },
+  WHEEL:  { short: 'control wheel', lbl: [1016, 474, "start"], name: 'Control wheel', view: 'rear', x: 922, y: 522, r: 86, still: 'Turn to move in menus. Press edges for DISP / ISO / Drive.', movie: 'Turn: shutter speed when Tv is Manual.' },
+  W_UP:   { short: '▲ DISP', lbl: [922, 430, "middle"], name: 'Wheel ▲ DISP', view: 'rear', x: 922, y: 458, still: 'Cycles screen info (histogram & level).', movie: 'Same.' },
+  W_RIGHT:{ short: '▶ ISO', lbl: [1016, 560, "start"], name: 'Wheel ▶ ISO', view: 'rear', x: 986, y: 522, still: 'ISO setting.', movie: 'ISO setting.' },
+  W_LEFT: { short: '◀ drive', lbl: [826, 560, "end"], name: 'Wheel ◀ Drive', view: 'rear', x: 858, y: 522, still: 'Drive mode: single, burst, self-timer, bracket.', movie: 'Self-timer.' },
+  W_DOWN: { short: '▼', name: 'Wheel ▼', view: 'rear', x: 922, y: 586, still: 'Not assigned.', movie: 'Not assigned.' },
+  CENTER: { short: 'center', lbl: [922, 590, "middle"], name: 'Center button', view: 'rear', x: 922, y: 522, still: 'Confirms a menu choice.', movie: 'Confirms a menu choice.' },
+  PLAY:   { short: 'playback', lbl: [812, 676, "end"], name: 'Playback', view: 'rear', x: 846, y: 630, still: 'Review photos and videos.', movie: 'Review clips.' },
+  C4:     { short: 'C4', lbl: [982, 676, "start"], name: 'C4 / Delete', view: 'rear', x: 950, y: 630, still: 'Delete in playback. In a menu: In-Camera Guide.', movie: 'Hold: shutter Auto ⇄ Manual. Tap: lock the manual value.' },
+  SCREEN: { short: 'screen', lbl: [402, 470, "middle"], name: 'Rear screen', view: 'rear', x: 402, y: 464, still: 'Touch to track. Flips out for low angles.', movie: 'Touch to track.' },
+  REARL:  { short: 'rear dial L', lbl: [905, 538, "middle"], name: 'Rear dial L', view: 'top', x: 905, y: 470, still: 'Shutter speed in M.', movie: 'ISO when ISO is Manual.' },
+  REARR:  { short: 'rear dial R', lbl: [1060, 538, "middle"], name: 'Rear dial R', view: 'top', x: 1060, y: 460, still: 'Exposure compensation.', movie: 'Exposure compensation.' },
+  FRONT:  { short: 'front dial', lbl: [1080, 168, "middle"], name: 'Front dial', view: 'top', x: 1080, y: 192, still: 'Aperture (lens ring on A).', movie: 'Aperture when Av is Manual.' },
+  MODE:   { short: 'mode dial', lbl: [800, 280, "middle"], name: 'Mode dial', view: 'top', x: 800, y: 360, r: 64, still: 'P / A / S / M, MR 1 and 2, ✱ for MR 3–10.', movie: 'Same — pick M for every video preset.' },
+  SMQ:    { short: 'Still/Movie dial', lbl: [800, 512, "middle"], name: 'Still / Movie / S&Q dial', view: 'top', x: 800, y: 448, still: 'The ring under the mode dial: Still, Movie or S&Q.', movie: 'Set to Movie for all video presets.' },
+  C2:     { short: 'C2', name: 'C2', view: 'top', x: 915, y: 310, still: 'Focus Area (factory).', movie: 'Hold: aperture Auto ⇄ Manual.' },
+  REC:    { short: 'record', name: 'MOVIE (record)', view: 'top', x: 1012, y: 300, still: 'Starts recording in any mode.', movie: 'Start / stop recording.' },
+  LAMP:   { short: 'light', name: 'Illumination', view: 'top', x: 965, y: 392, still: 'Lights up the buttons in the dark.', movie: 'Same.' },
+  SHUTTER:{ short: 'shutter', lbl: [1072, 312, "middle"], name: 'Shutter button + ON/OFF', view: 'top', x: 1072, y: 236, still: 'Half-press: focus. Full press: shoot. Collar: power.', movie: 'Half-press: focus.' },
+  LENSBTN:{ short: 'lens button', lbl: [572, 42, "start"], name: 'Lens button (Focus Hold)', view: 'top', x: 530, y: 34, still: 'Full frame ⇄ APS-C (≈1.5× reach).', movie: 'Full frame ⇄ Super 35.' },
+  APRING: { short: 'aperture ring', lbl: [746, 204, "start"], name: 'Aperture ring', view: 'top', x: 530, y: 196, still: 'Keep on A so the front dial sets aperture.', movie: 'Keep on A.' },
+  ZOOM:   { short: 'zoom ring', lbl: [746, 104, "start"], name: 'Zoom ring', view: 'top', x: 530, y: 96, still: '24–70 mm.', movie: '24–70 mm.' },
+};
+
+/* ---------- Setup steps ----------
+   kind: menu | hw (physical controls) | reg (register an MR) | info
+   For menu steps: mode, tab, group, item, set: [[label, value], ...], opts: option list for single-value items. */
+const PHASES = [
+  { id: 'basics', name: 'Basics', sub: 'Once for the whole camera' },
+  { id: 'photo', name: 'Photo', sub: 'Still bank · MR 1–6' },
+  { id: 'video', name: 'Video', sub: 'Movie bank · MR 1–6' },
+  { id: 'finish', name: 'Finish', sub: 'Back up and test' },
+];
+
+const S = 'Still', M = 'Movie';
+function menu(phase, mode, tab, group, item, set, why, extra = {}) {
+  return { kind: 'menu', phase, mode, tab, group, item, set, why, ...extra };
+}
+function hw(phase, mode, title, set, ctrls, why, extra = {}) {
+  return { kind: 'hw', phase, mode, title, set, ctrls, why, ...extra };
+}
+function reg(phase, mode, preset) {
+  const p = presetById(preset);
+  return { kind: 'reg', phase, mode, preset, tab: 'My Menu', group: 'My Menu1', item: 'Camera Set. Memory',
+    title: `Save as MR${p.mr} · ${p.name}`,
+    set: [['Slot', 'MR' + p.mr], ['Title', p.name]],
+    why: 'Press MENU (opens on My Menu) → Camera Set. Memory → check the summary → center → type the title → OK → OK → pick MR' + p.mr + ' → center. Do not recall a preset between saves; the next preset starts from these live settings.' };
+}
+
+const STEPS = [
+  /* ---------- 1. Basics ---------- */
+  hw('basics', S, 'Get the camera ready', [['Still/Movie dial', 'Still'], ['Mode dial', 'A'], ['Lens aperture ring', 'A'], ['Slot 1', 'CFexpress card'], ['Slot 2', 'SD card']],
+    ['SMQ', 'MODE', 'APRING'], 'Start from a factory-reset camera (Setup › 2 Reset/Save Settings › Setting Reset › Initialize). Language: English.', { dial: { mode: 'A', smq: 'Still' } }),
+  menu('basics', S, 'Shooting', 'Image Quality/Rec', 'JPEG/HEIF Switch', [['JPEG/HEIF Switch', 'HEIF(4:2:2)']],
+    'HEIF instead of JPEG: same look, about half the size, 10-bit color.'),
+  menu('basics', S, 'Shooting', 'Media', 'Rec. Media Settings', [['Still Recording Media', 'Slot 1'], ['Movie Recording Media', 'Slot 1'], ['Auto Switch Media Card', 'Off']],
+    'Usually already set — just check. Everything records to the CFexpress card. The SD card is never a backup.', { check: true }),
+  menu('basics', S, 'Shooting', 'File', 'File/Folder Settings', [['Set File Name', 'JL6']],
+    'Exactly three characters. Files become JL6_0001.HIF and so on.'),
+  menu('basics', S, 'Shooting', 'File', 'Copyright Info', [['Write Copyright Info', 'On'], ['Set Photographer', 'Jamie Li'], ['Set Copyright', 'Jamie Li']],
+    'Written into every photo. Not included in the settings backup — re-enter after a reset.'),
+  menu('basics', S, 'Shooting', 'Shooting Mode', 'Automatic Update', [['Automatic Update', 'Off']],
+    'With Off, changing a setting after recalling a preset does not overwrite the preset.', { check: true }),
+  menu('basics', S, 'Shooting', 'Shutter/Silent', 'Release w/o Card', [['Release w/o Card', 'Disable']],
+    'Stops the shutter firing with no card in the camera.'),
+  menu('basics', S, 'Shooting', 'Shooting Display', 'Grid Line Display', [['Grid Line Display', 'On'], ['Grid Line Type', 'Rule of 3rds Grid']],
+    'Helps keep horizons straight. Not saved in the photo.'),
+  menu('basics', S, 'Exposure/Color', 'Exposure', 'ISO', [['ISO', 'ISO AUTO'], ['Minimum', '100'], ['Maximum', '12800']],
+    'Select ISO AUTO, press ▶ to set the range.'),
+  menu('basics', S, 'Exposure/Color', 'Exposure', 'ISO AUTO Min. SS', [['ISO AUTO Min. SS', '1/250']],
+    'In A mode the camera keeps at least 1/250 before raising ISO — 66 MP shows small blur.'),
+  menu('basics', S, 'Focus', 'AF/MF', 'Focus Mode', [['Focus Mode', 'AF-C']],
+    'Continuous AF everywhere. Half-press to focus and track.'),
+  menu('basics', S, 'Setup', 'Area/Date', 'Area/Date/Time Setting', [['Area', 'New York (UTC−5)'], ['Date/Time', 'Match your iPhone'], ['NTSC/PAL Selector', 'NTSC (check)']],
+    'Correct time matters for Photo Atlas and for matching clips.'),
+  menu('basics', S, 'Setup', 'Operation Customize', '▣ Custom Key/Dial Set.', [['Focus Hold Button (lens)', 'APS-C S35/Full Frame']],
+    'The button on the lens switches full frame ⇄ APS-C for extra reach. If the option is missing for this lens, leave Focus Hold.'),
+  menu('basics', S, 'Setup', 'Operation Customize', '▸ Custom Key/Dial Set.', [['Custom Button 3', 'Add Shot Mark1'], ['Focus Hold Button (lens)', 'APS-C S35/Full Frame']],
+    'C3 marks a moment while recording → Creators\' App turns it into a 3-second Motion Photo. Half-press AF stays untouched.'),
+  menu('basics', S, 'Setup', 'Operation Customize', '▣ DISP (Screen Display)', [['Monitor', '☑ Histogram&Level'], ['Finder', '☑ Histogram&Level']],
+    'Do the same in ▸ DISP (Screen Display) for Movie, right below.'),
+  menu('basics', S, 'Setup', 'Operation Customize', 'Different Set for Still/Mv', [['Aperture', '☑'], ['Shutter Speed', '☑'], ['ISO', '☑'], ['Exposure Comp.', '☑'], ['Metering Mode', '☑'], ['White Balance', '☑'], ['Picture Profile', '☑'], ['Focus Mode', '☑']],
+    'Keeps photo and video settings from leaking into each other. Do this before building presets.'),
+  menu('basics', S, 'Setup', 'Touch Operation', 'Touch Panel Settings', [['Touch Func. in Shooting', 'Touch Tracking']],
+    'Tap a subject on the screen to track it.', { check: true }),
+  menu('basics', S, 'Setup', 'Display Option', 'Auto Review', [['Auto Review', 'Off']],
+    'Straight back to shooting after each photo.', { check: true }),
+  menu('basics', S, 'Setup', 'Sound Option', 'Audio Signal(Shooting)', [['Audio Signal(Shooting)', 'Off']],
+    'No beeps.'),
+  menu('basics', S, 'My Menu', 'My Menu Setting', 'Add Item', MY_MENU_ITEMS.map((n, i) => [String(i + 1), n]),
+    'Puts the things you change in the field on the first menu page. Saving presets becomes MENU → center.'),
+
+  /* ---------- 2. Photo presets: Everyday → Portrait → WildFast → WildHQ → Tripod ---------- */
+  hw('photo', S, 'Everyday · dials', [['Mode dial', 'A'], ['Front dial', 'f/4']], ['MODE', 'FRONT'],
+    'Aperture priority: you pick f-number, the camera does the rest. Use exposure compensation (rear dial R) for brighter/darker.', { preset: 'P1', dial: { mode: 'A', smq: 'Still' } }),
+  menu('photo', S, 'Shooting', 'Image Quality/Rec', 'Image Quality Settings', [['File Format', 'HEIF'], ['HEIF Quality', 'Extra fine'], ['HEIF Image Size', 'L: 66M']],
+    'No RAW for everyday shots — about 25 MB per photo instead of ~100 MB.', { preset: 'P1' }),
+  menu('photo', S, 'Focus', 'Focus Area', 'Focus Area', [['Focus Area', 'Tracking: Spot M']],
+    'Put the spot on the subject, half-press, and it follows.', { preset: 'P1' }),
+  menu('photo', S, 'Focus', 'Subject Recognition', 'Recognition Target', [['Subject Recog in AF', 'On'], ['Recognition Target', 'Auto']],
+    'Finds faces, eyes, animals and birds on its own.', { preset: 'P1' }),
+  reg('photo', S, 'P1'),
+
+  hw('photo', S, 'Portrait · dials', [['Front dial', 'f/2.8']], ['FRONT'], 'Soft background with the 24–70 at 70 mm.', { preset: 'P4' }),
+  menu('photo', S, 'Shooting', 'Image Quality/Rec', 'Image Quality Settings', [['File Format', 'RAW & HEIF'], ['RAW File Type', 'Compressed(HQ)']],
+    'HQ RAW: about 60–70 MB, no visible loss vs lossless. Insurance for photos you can\'t retake.', { preset: 'P4' }),
+  menu('photo', S, 'Exposure/Color', 'Color/Tone', 'Creative Look', [['Creative Look', 'PT']],
+    'Portrait look: softer skin. Only in this preset.', { preset: 'P4' }),
+  menu('photo', S, 'Focus', 'Subject Recognition', 'Recognition Target', [['Recognition Target', 'Human']],
+    'Locks onto people\'s eyes, ignores everything else.', { preset: 'P4' }),
+  reg('photo', S, 'P4'),
+
+  hw('photo', S, 'WildFast · dials', [['Mode dial', 'M'], ['Front dial', 'f/4.5'], ['Rear dial L', '1/1000'], ['ISO', 'stays AUTO']], ['MODE', 'FRONT', 'REARL'],
+    'You fix shutter and aperture; Auto ISO handles brightness. Exposure compensation still works.', { preset: 'P2', dial: { mode: 'M', smq: 'Still' } }),
+  menu('photo', S, 'Shooting', 'Image Quality/Rec', 'Image Quality Settings', [['RAW File Type', 'Compressed'], ['HEIF Quality', 'Fine']],
+    'Plain Compressed RAW unlocks 30 fps and a ~150-frame buffer. Small quality cost (12-bit during bursts).', { preset: 'P2' }),
+  hw('photo', S, 'Burst', [['Drive (wheel ◀)', 'Cont. Shooting: Hi+']], ['W_LEFT', 'WHEEL'],
+    'Shortcut: press ◀ on the control wheel, pick Cont. Shooting, then ◀▶ for Hi+.', { preset: 'P2', screen: 'drive', driveTo: 'Cont. Shooting: Hi+' }),
+  menu('photo', S, 'Shooting', 'Shutter/Silent', 'Shutter Type', [['Shutter Type', 'Electronic Shutter']],
+    'Silent and fast. Watch for banding under LED lights.', { preset: 'P2' }),
+  menu('photo', S, 'Exposure/Color', 'Color/Tone', 'Creative Look', [['Creative Look', 'ST']],
+    'Back to Standard after Portrait.', { preset: 'P2' }),
+  menu('photo', S, 'Focus', 'Subject Recognition', 'Recognition Target', [['Recognition Target', 'Animal/Bird']],
+    'Finds animal and bird eyes first.', { preset: 'P2' }),
+  reg('photo', S, 'P2'),
+
+  hw('photo', S, 'WildHQ · dials', [['Rear dial L', '1/500']], ['REARL'], 'Slower shutter is fine for animals that aren\'t moving fast.', { preset: 'P6' }),
+  menu('photo', S, 'Shooting', 'Image Quality/Rec', 'Image Quality Settings', [['RAW File Type', 'Compressed(HQ)']],
+    '14-bit for shadow recovery. Bursts cap at 15 fps.', { preset: 'P6' }),
+  hw('photo', S, 'Burst', [['Drive (wheel ◀)', 'Cont. Shooting: Mid']], ['W_LEFT', 'WHEEL'],
+    'Press ◀ on the wheel, Cont. Shooting, ◀▶ to Mid.', { preset: 'P6', screen: 'drive', driveTo: 'Cont. Shooting: Mid' }),
+  reg('photo', S, 'P6'),
+
+  hw('photo', S, 'Tripod · dials', [['Mode dial', 'A'], ['Front dial', 'f/8'], ['ISO (wheel ▶)', '100']], ['MODE', 'FRONT', 'W_RIGHT'],
+    'f/8 is the sharpest depth for landscapes; ISO 100 is the cleanest.', { preset: 'P3', dial: { mode: 'A', smq: 'Still' } }),
+  menu('photo', S, 'Shooting', 'Image Quality/Rec', 'Image Quality Settings', [['HEIF Quality', 'Extra fine']],
+    'RAW stays Compressed(HQ).', { preset: 'P3' }),
+  hw('photo', S, 'Self-timer', [['Drive (wheel ◀)', 'Self-timer(Single): 2 Sec']], ['W_LEFT', 'WHEEL'],
+    'The 2-second delay stops your finger from shaking the tripod.', { preset: 'P3', screen: 'drive', driveTo: 'Self-timer(Single): 2 Sec' }),
+  menu('photo', S, 'Shooting', 'Shutter/Silent', 'Shutter Type', [['Shutter Type', 'Mechanical Shutter']],
+    'Best image quality, no distortion.', { preset: 'P3' }),
+  menu('photo', S, 'Shooting', 'Image Stabilization', 'SteadyShot', [['SteadyShot', 'Off']],
+    'Off on a solid tripod.', { preset: 'P3' }),
+  menu('photo', S, 'Focus', 'Focus Area', 'Focus Area', [['Focus Area', 'Spot: M']],
+    'Put the point exactly where you want it.', { preset: 'P3' }),
+  menu('photo', S, 'Focus', 'Subject Recognition', 'Recognition Target', [['Recognition Target', 'Auto']],
+    '', { preset: 'P3' }),
+  reg('photo', S, 'P3'),
+
+  /* ---------- 3. Video presets: Cine60 → Log60 → Wild60 → Slow120 → DG30 → Log8K ---------- */
+  hw('video', M, 'Switch to Movie', [['Still/Movie dial', 'Movie'], ['Mode dial', 'M']], ['SMQ', 'MODE'],
+    'Every video preset is built from M. Leave the dial there.', { dial: { mode: 'M', smq: 'Movie' } }),
+  menu('video', M, 'Shooting', 'File', 'File Settings', [['File Name Format', 'Title'], ['Title Name Settings', 'JL6_']],
+    'Clips become JL6_0001.MP4.'),
+  menu('video', M, 'Shooting', 'Shooting Mode', 'Exposure Ctrl Type', [['Exposure Ctrl Type', 'Flexible Exp. Mode']],
+    'Lets aperture, shutter and ISO each be auto or manual.'),
+  menu('video', M, 'Shooting', 'Audio Recording', 'Audio Rec Level', [['Audio Rec Level', '3 (low)']],
+    'Plug the Insta360 receiver into MIC. Set volume on the receiver; keep the camera low. Aim for speech peaks near −12 dB.'),
+  menu('video', M, 'Exposure/Color', 'Exposure', 'ISO', [['ISO', 'ISO AUTO'], ['Maximum', '12800']],
+    'S-Log3 raises the lowest ISO automatically.'),
+  menu('video', M, 'Exposure/Color', 'Exposure', 'Auto/Manual Swt. Set.', [['Av Auto/Manual Switch', 'Manual'], ['Tv Auto/Manual Switch', 'Manual'], ['ISO Auto/Manual Set', 'Auto']],
+    'You set aperture + shutter; ISO follows the light. Hold C4 to hand the shutter to the camera in an emergency.'),
+
+  menu('video', M, 'Shooting', 'Image Quality/Rec', '▸ File Format', [['File Format', 'XAVC HS 4K']],
+    'H.265: half the size of H.264 at the same quality.', { preset: 'V3' }),
+  menu('video', M, 'Shooting', 'Image Quality/Rec', 'Movie Settings', [['Rec Frame Rate', '60p'], ['Record Setting', '100M 4:2:2 10bit']],
+    'About 45 GB per hour. Fits on the SD card too.', { preset: 'V3' }),
+  menu('video', M, 'Exposure/Color', 'Color/Tone', 'Picture Profile', [['Picture Profile', 'PP11 (S-Cinetone)']],
+    'Finished color straight out of camera.', { preset: 'V3' }),
+  hw('video', M, 'Cine60 · exposure', [['Front dial', 'f/4'], ['Control wheel', '1/125'], ['ISO', 'Auto']], ['FRONT', 'WHEEL'],
+    '1/125 at 60p ≈ 180° shutter — natural motion blur.', { preset: 'V3' }),
+  menu('video', M, 'Focus', 'Focus Area', 'Focus Area', [['Focus Area', 'Wide']],
+    'Tap the screen to track something specific.', { preset: 'V3' }),
+  menu('video', M, 'Focus', 'Subject Recognition', 'Recognition Target', [['Recognition Target', 'Auto']], '', { preset: 'V3' }),
+  reg('video', M, 'V3'),
+
+  menu('video', M, 'Shooting', 'Image Quality/Rec', 'Log Shooting Setting', [['Log Shooting', 'On (Flexible ISO)'], ['Color Gamut', 'S-Gamut3.Cine']],
+    'Your main footage. Turning Log on switches Picture Profile off by itself.', { preset: 'V1' }),
+  menu('video', M, 'Exposure/Color', 'Color/Tone', 'Select LUT', [['Select LUT', 's709']],
+    'What the screen shows while you record Log.', { preset: 'V1' }),
+  menu('video', M, 'Exposure/Color', 'Zebra Display', 'Zebra Display', [['Zebra Display', 'On'], ['Zebra Level', '95']],
+    'Stripes warn you before the sky clips.', { preset: 'V1' }),
+  menu('video', M, 'Setup', 'Display Option', 'Display LUT', [['Display LUT', 'On']],
+    'Normal-looking picture on screen; the file stays flat for grading.', { preset: 'V1' }),
+  reg('video', M, 'V1'),
+
+  hw('video', M, 'Wild60 · aperture', [['Front dial', 'f/4.5']], ['FRONT'], 'Matches the 100–400 wide open.', { preset: 'V2' }),
+  menu('video', M, 'Focus', 'Focus Area', 'Focus Area', [['Focus Area', 'Zone']], 'Easier to keep a moving animal inside.', { preset: 'V2' }),
+  menu('video', M, 'Focus', 'Subject Recognition', 'Recognition Target', [['Recognition Target', 'Animal/Bird']], '', { preset: 'V2' }),
+  reg('video', M, 'V2'),
+
+  menu('video', M, 'Shooting', 'Image Quality/Rec', 'Movie Settings', [['Rec Frame Rate', '120p'], ['Record Setting', '280M 4:2:2 10bit']],
+    'Normal Movie mode, not S&Q — keeps sound. Slow down 50% in Resolve.', { preset: 'V4' }),
+  menu('video', M, 'Shooting', 'Image Quality/Rec', '4K angle of view Priority', [['4K angle of view Priority', 'On']],
+    'Same framing as 60p (no extra crop).', { preset: 'V4' }),
+  hw('video', M, 'Slow120 · shutter', [['Control wheel', '1/250']], ['WHEEL'], '180° at 120p.', { preset: 'V4' }),
+  reg('video', M, 'V4'),
+
+  menu('video', M, 'Shooting', 'Image Quality/Rec', '▸ File Format', [['File Format', 'XAVC S 4K']],
+    'Dual Gain needs 30p, which the HS format doesn\'t offer.', { preset: 'V6' }),
+  menu('video', M, 'Shooting', 'Image Quality/Rec', 'Movie Settings', [['Rec Frame Rate', '30p'], ['Record Setting', '140M 4:2:2 10bit']], '', { preset: 'V6' }),
+  menu('video', M, 'Shooting', 'Image Quality/Rec', '4K angle of view Priority', [['4K angle of view Priority', 'Off']], 'Back to default.', { preset: 'V6' }),
+  menu('video', M, 'Exposure/Color', 'Exposure', 'Dual Gain Shooting', [['Dual Gain Shooting', 'On']],
+    '≈1.3 stops more dynamic range, but slower readout — slow camera moves only.', { preset: 'V6' }),
+  hw('video', M, 'DG30 · exposure', [['Front dial', 'f/4'], ['Control wheel', '1/60']], ['FRONT', 'WHEEL'], '180° at 30p.', { preset: 'V6' }),
+  menu('video', M, 'Focus', 'Focus Area', 'Focus Area', [['Focus Area', 'Wide']], '', { preset: 'V6' }),
+  menu('video', M, 'Focus', 'Subject Recognition', 'Recognition Target', [['Recognition Target', 'Auto']], '', { preset: 'V6' }),
+  reg('video', M, 'V6'),
+
+  menu('video', M, 'Exposure/Color', 'Exposure', 'Dual Gain Shooting', [['Dual Gain Shooting', 'Off']],
+    'Turn off first — 8K can\'t use it.', { preset: 'V5' }),
+  menu('video', M, 'Shooting', 'Image Quality/Rec', '▸ File Format', [['File Format', 'XAVC HS 8K']], 'CFexpress card only.', { preset: 'V5' }),
+  menu('video', M, 'Shooting', 'Image Quality/Rec', 'Movie Settings', [['Rec Frame Rate', '30p'], ['Record Setting', '260M 4:2:2 10bit']],
+    'About 120 GB per hour.', { preset: 'V5' }),
+  menu('video', M, 'Shooting', 'Image Quality/Rec', 'Proxy Settings', [['Proxy Recording', 'On'], ['Proxy File Format', 'XAVC HS HD'], ['Proxy Rec. Settings', '16M 4:2:0 10bit']],
+    'Small 1080p copies for smooth editing on the Mac.', { preset: 'V5' }),
+  reg('video', M, 'V5'),
+
+  /* ---------- 4. Finish ---------- */
+  hw('finish', S, 'Back to everyday', [['Still/Movie dial', 'Still'], ['Mode dial', 'A (not 1 or 2)']], ['SMQ', 'MODE'],
+    'The backup can only be saved outside a preset.', { dial: { mode: 'A', smq: 'Still' } }),
+  menu('finish', S, 'Setup', 'Reset/Save Settings', 'Save/Load Settings', [['Save/Load Settings', 'Save → Save New'], ['Card', 'Slot 1']],
+    'Saves every preset to the card. Copy the file to your Mac. Copyright info is not included.'),
+  { kind: 'test', phase: 'finish', mode: S, title: 'Test each preset',
+    set: [['Mode dial 1 / 2', 'Still → Everyday / WildFast'], ['✱ + Shoot Mode', 'MR3–MR6'], ['Movie dial + 1 / 2', 'Log60 / Wild60'], ['Check', 'File, drive, shutter, focus, profile'], ['Shot Mark', 'Record 10 s in Cine60, press C3']],
+    ctrls: ['MODE', 'SMQ', 'C3'], why: 'If something didn\'t stick in a preset, it\'s a shared setting — note it in Find › Notes.', dial: { mode: '1', smq: 'Still' } },
+];
+STEPS.forEach((s, i) => { s.id = i; });
+</script>
+<script>
+/* α7R VI Setup — virtual camera (SVG) and on-screen renderers.
+   Simplified drawing based on the owner's rear and top photos. Not to scale. */
+
+const NS = 'http://www.w3.org/2000/svg';
+const esc = x => String(x).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+/* ---------- shared defs ---------- */
+function defs(id) {
+  return `<defs>
+    <linearGradient id="${id}body" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#2c3036"/><stop offset="1" stop-color="#1c1f23"/></linearGradient>
+    <linearGradient id="${id}btn" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#2a2e34"/><stop offset="1" stop-color="#15171a"/></linearGradient>
+    <radialGradient id="${id}glass" cx=".35" cy=".3" r=".9">
+      <stop offset="0" stop-color="#2c3a48"/><stop offset=".6" stop-color="#0b0f14"/><stop offset="1" stop-color="#050608"/></radialGradient>
+    <pattern id="${id}knurl" width="6" height="6" patternUnits="userSpaceOnUse">
+      <rect width="6" height="6" fill="#1b1d21"/><rect width="3" height="6" fill="#2b2f35"/></pattern>
+    <pattern id="${id}leather" width="9" height="9" patternUnits="userSpaceOnUse">
+      <rect width="9" height="9" fill="#1d2024"/><circle cx="2.5" cy="2.5" r="1.4" fill="#262a2f"/><circle cx="7" cy="6.5" r="1.2" fill="#24272c"/></pattern>
+    <pattern id="${id}dots" width="7" height="7" patternUnits="userSpaceOnUse">
+      <rect width="7" height="7" fill="#22252a"/><circle cx="3.5" cy="3.5" r="1.6" fill="#33373e"/></pattern>
+  </defs>`;
+}
+
+const btn = (ctrl, cx, cy, r, label, extra = '') =>
+  `<g class="ctrl" data-ctrl="${ctrl}"><circle cx="${cx}" cy="${cy}" r="${r}" fill="url(#rbtn)" stroke="#3b4048" stroke-width="2"/>${
+    label ? `<text x="${cx}" y="${cy + r * 0.28}" class="lbl" font-size="${Math.max(12, r * 0.62)}" text-anchor="middle">${label}</text>` : ''}${extra}</g>`;
+
+/* ---------- rear view: viewBox 0 0 1200 700 ---------- */
+function rearSVG() {
+  return `<svg class="cam rear" viewBox="0 0 1200 700" xmlns="${NS}" role="img" aria-label="Back of the camera">
+  ${defs('r')}
+  <!-- dials peeking over the top edge -->
+  <g class="ctrl" data-ctrl="SMQ"><rect x="738" y="118" width="86" height="36" rx="8" fill="#1a1c20" stroke="#353a41"/>
+    <text x="781" y="142" class="lbl dim" font-size="15" text-anchor="middle">▣ ▸ S&amp;Q</text></g>
+  <g class="ctrl" data-ctrl="REARL"><rect x="840" y="112" width="128" height="40" rx="14" fill="url(#rknurl)" stroke="#3a3f46"/></g>
+  <g class="ctrl" data-ctrl="REARR"><rect x="990" y="104" width="126" height="48" rx="16" fill="url(#rknurl)" stroke="#3a3f46"/></g>
+
+  <!-- body -->
+  <path d="M74 150 H300 Q306 52 360 46 H660 Q716 52 722 150 H1126 Q1160 150 1160 184 V636 Q1160 670 1126 670 H74 Q40 670 40 636 V184 Q40 150 74 150 Z"
+        fill="url(#rbody)" stroke="#3a3f46" stroke-width="2"/>
+  <path d="M1010 230 H1120 Q1146 230 1146 256 V600 Q1146 640 1110 646 H1030 Q1008 640 1006 610 Z" fill="url(#rleather)" opacity=".95"/>
+  <text x="70" y="186" class="lbl dim" font-size="15">⊶</text>
+
+  <!-- top-left buttons -->
+  ${btn('C3', 126, 214, 22, 'C3')}
+  <g class="ctrl" data-ctrl="MENU"><rect x="180" y="194" width="104" height="40" rx="20" fill="url(#rbtn)" stroke="#3b4048" stroke-width="2"/>
+    <text x="232" y="220" class="lbl" font-size="17" text-anchor="middle">MENU</text></g>
+
+  <!-- viewfinder -->
+  <g class="ctrl" data-ctrl="EVF">
+    <rect x="318" y="26" width="384" height="232" rx="44" fill="#141619" stroke="#30343a" stroke-width="3"/>
+    <rect x="360" y="62" width="300" height="160" rx="26" fill="#0d0f12" stroke="#2a2e34" stroke-width="2"/>
+    <rect x="398" y="88" width="224" height="112" rx="10" fill="url(#rglass)"/>
+    <rect x="470" y="232" width="80" height="20" rx="6" fill="#202328"/>
+  </g>
+
+  <!-- right of EVF -->
+  ${btn('C1', 742, 214, 22, 'C1')}
+  ${btn('AFON', 868, 214, 34, 'AF-ON')}
+  <text x="906" y="184" class="lbl dim" font-size="16">⊕</text>
+  ${btn('AEL', 1066, 214, 28, 'AEL')}
+
+  <!-- screen (closed, facing out) -->
+  <rect x="58" y="296" width="30" height="336" rx="8" fill="#17191c" stroke="#2c3036"/>
+  <g class="ctrl" data-ctrl="SCREEN">
+    <rect x="92" y="278" width="620" height="374" rx="16" fill="#101214" stroke="#30343a" stroke-width="3"/>
+    <rect x="112" y="296" width="580" height="336" rx="4" fill="#05070a"/>
+  </g>
+
+  <!-- thumb controls -->
+  <g class="ctrl" data-ctrl="JOY"><circle cx="878" cy="342" r="38" fill="#16181b" stroke="#3b4048" stroke-width="2"/>
+    <circle cx="878" cy="342" r="29" fill="url(#rdots)"/></g>
+  ${btn('FN', 868, 420, 26, 'Fn')}
+  <text x="900" y="452" class="lbl dim" font-size="15" text-anchor="middle">DISP</text>
+  <g class="ctrl" data-ctrl="WHEEL">
+    <circle cx="922" cy="522" r="86" fill="#15171a" stroke="#3b4048" stroke-width="2"/>
+    <circle cx="922" cy="522" r="74" fill="url(#rknurl)" opacity=".9"/>
+    <circle cx="922" cy="522" r="58" fill="#1b1e22"/>
+  </g>
+  <g class="ctrl" data-ctrl="W_UP"><path d="M890 470 A60 60 0 0 1 954 470 L940 486 A40 40 0 0 0 904 486 Z" fill="transparent"/></g>
+  <g class="ctrl" data-ctrl="W_RIGHT"><path d="M974 490 A60 60 0 0 1 974 554 L958 540 A40 40 0 0 0 958 504 Z" fill="transparent"/></g>
+  <g class="ctrl" data-ctrl="W_DOWN"><path d="M954 574 A60 60 0 0 1 890 574 L904 558 A40 40 0 0 0 940 558 Z" fill="transparent"/></g>
+  <g class="ctrl" data-ctrl="W_LEFT"><path d="M870 554 A60 60 0 0 1 870 490 L886 504 A40 40 0 0 0 886 540 Z" fill="transparent"/></g>
+  <text x="1022" y="528" class="lbl dim" font-size="14">ISO</text>
+  <text x="806" y="528" class="lbl dim" font-size="16" text-anchor="end">⧉</text>
+  <g class="ctrl" data-ctrl="CENTER"><circle cx="922" cy="522" r="30" fill="url(#rbtn)" stroke="#40454d" stroke-width="2"/></g>
+  ${btn('PLAY', 846, 630, 22, '', `<path d="M840 620 L856 630 L840 640 Z" fill="#c9ced6"/>`)}
+  ${btn('C4', 950, 630, 22, '', `<path d="M942 622 h16 M945 622 v18 h10 v-18 M948 618 h4" stroke="#c9ced6" stroke-width="2" fill="none"/>`)}
+  <text x="978" y="650" class="lbl dim" font-size="14">C4</text>
+  <text x="600" y="686" class="lbl dim" font-size="13" text-anchor="middle">α7R VI · back (screen closed)</text>
+  <g class="hl"></g>
+</svg>`;
+}
+
+/* ---------- top view: viewBox 0 0 1200 560 (lens at the top, back of camera at the bottom) ---------- */
+const MODE_POS = ['AUTO', 'P', 'A', 'S', 'M', '1', '2', '✱'];
+function topSVG() {
+  const dialLabels = MODE_POS.map((l, i) => {
+    const a = (i * 45) * Math.PI / 180;
+    const x = Math.sin(a) * 46, y = Math.cos(a) * 46;
+    return `<text x="${x.toFixed(1)}" y="${(y + 6).toFixed(1)}" transform="rotate(${-i * 45} ${x.toFixed(1)} ${y.toFixed(1)})" class="lbl dial-lbl" data-pos="${l}" font-size="${l === 'AUTO' ? 11 : 17}" text-anchor="middle">${l}</text>`;
+  }).join('');
+  return `<svg class="cam top" viewBox="0 0 1200 560" xmlns="${NS}" role="img" aria-label="Top of the camera">
+  ${defs('t')}
+  <!-- lens -->
+  <rect x="330" y="4" width="400" height="60" rx="10" fill="#17191c" stroke="#30343a"/>
+  <g class="ctrl" data-ctrl="LENSBTN"><circle cx="530" cy="34" r="20" fill="url(#tbtn)" stroke="#40454d" stroke-width="2"/></g>
+  <g class="ctrl" data-ctrl="ZOOM"><rect x="322" y="64" width="416" height="64" rx="6" fill="url(#tknurl)" stroke="#30343a"/></g>
+  <rect x="330" y="128" width="400" height="44" fill="#1b1e22" stroke="#2c3036"/>
+  <text x="400" y="158" class="lbl dim" font-size="16">70</text><text x="470" y="158" class="lbl dim" font-size="16">50</text>
+  <text x="540" y="158" class="lbl dim" font-size="16">35</text><text x="610" y="158" class="lbl dim" font-size="16">24</text>
+  <g class="ctrl" data-ctrl="APRING"><rect x="326" y="172" width="408" height="48" rx="4" fill="url(#tknurl)" stroke="#30343a"/>
+    <rect x="360" y="182" width="340" height="28" rx="4" fill="#1b1e22"/>
+    <text x="380" y="203" class="lbl" font-size="15" fill="#e06a6a">A</text>
+    <text x="420" y="203" class="lbl dim" font-size="14">22  16  11  8  5.6  4  2.8</text></g>
+  <rect x="340" y="220" width="380" height="34" fill="#16181b"/>
+  <text x="530" y="243" class="lbl" font-size="15" text-anchor="middle">FE 2.8/24-70 GM II</text>
+
+  <!-- body -->
+  <path d="M60 254 H980 Q992 196 1040 190 H1126 Q1160 194 1160 230 V500 Q1160 528 1130 528 H690 V548 H350 V528 H74 Q60 528 60 512 Z"
+        fill="url(#tbody)" stroke="#3a3f46" stroke-width="2"/>
+  <rect x="60" y="514" width="640" height="14" fill="#141619"/>
+  <text x="120" y="300" class="lbl dim" font-size="14">screen hinge ↓</text>
+  <rect x="456" y="300" width="148" height="128" rx="8" fill="#1a1c20" stroke="#3a3f46"/>
+  <rect x="476" y="316" width="108" height="96" rx="4" fill="#24272c"/>
+  <text x="530" y="470" class="lbl dim" font-size="14" text-anchor="middle">viewfinder ↓</text>
+  <text x="250" y="420" class="lbl" font-size="24" opacity=".55">SONY</text>
+
+  <!-- Still / Movie / S&Q ring -->
+  <g class="ctrl" data-ctrl="SMQ">
+    <path d="M736 420 A78 78 0 0 0 864 420" stroke="#3a3f46" stroke-width="18" fill="none"/>
+    <text class="lbl smq-lbl" data-smq="Still" x="746" y="466" font-size="14">STILL</text>
+    <text class="lbl smq-lbl" data-smq="Movie" x="800" y="476" font-size="14" text-anchor="middle">MOVIE</text>
+    <text class="lbl smq-lbl" data-smq="S&amp;Q" x="852" y="466" font-size="14" text-anchor="end">S&amp;Q</text>
+  </g>
+  <!-- mode dial -->
+  <g class="ctrl" data-ctrl="MODE">
+    <circle cx="800" cy="360" r="66" fill="url(#tknurl)" stroke="#3a3f46" stroke-width="2"/>
+    <circle cx="800" cy="360" r="58" fill="#1c1f23"/>
+    <g class="mode-rot" transform="translate(800 360)">${dialLabels}</g>
+    <circle cx="800" cy="360" r="20" fill="url(#tbtn)" stroke="#40454d"/>
+    <path d="M800 428 v12" stroke="#e8ebf0" stroke-width="3"/>
+  </g>
+  ${tbtn('C2', 915, 310, 24, 'C2')}
+  <g class="ctrl" data-ctrl="REC"><circle cx="1012" cy="300" r="28" fill="url(#tbtn)" stroke="#40454d" stroke-width="2"/>
+    <circle cx="1012" cy="300" r="13" fill="none" stroke="#e05555" stroke-width="4"/></g>
+  <g class="ctrl" data-ctrl="LAMP"><circle cx="965" cy="392" r="18" fill="url(#tbtn)" stroke="#40454d" stroke-width="2"/>
+    <text x="965" y="398" class="lbl" font-size="15" text-anchor="middle">☼</text></g>
+  <g class="ctrl" data-ctrl="FRONT"><rect x="1020" y="178" width="120" height="22" rx="8" fill="url(#tknurl)" stroke="#3a3f46"/></g>
+  <g class="ctrl" data-ctrl="SHUTTER"><circle cx="1072" cy="244" r="44" fill="#16181b" stroke="#3a3f46" stroke-width="2"/>
+    <circle cx="1072" cy="244" r="28" fill="url(#tbtn)" stroke="#4a4f57" stroke-width="2"/>
+    <text x="1124" y="232" class="lbl dim" font-size="13">OFF</text><text x="1124" y="264" class="lbl dim" font-size="13">ON</text></g>
+  <g class="ctrl" data-ctrl="REARL"><circle cx="905" cy="470" r="40" fill="url(#tknurl)" stroke="#3a3f46" stroke-width="2"/></g>
+  <g class="ctrl" data-ctrl="REARR"><circle cx="1060" cy="460" r="50" fill="url(#tknurl)" stroke="#3a3f46" stroke-width="2"/>
+    <circle cx="1060" cy="460" r="22" fill="url(#tbtn)" stroke="#40454d"/></g>
+  <text x="1150" y="548" class="lbl dim" font-size="13" text-anchor="end">top · lens up, back down</text>
+  <g class="hl"></g>
+</svg>`;
+}
+function tbtn(ctrl, cx, cy, r, label) {
+  return `<g class="ctrl" data-ctrl="${ctrl}"><circle cx="${cx}" cy="${cy}" r="${r}" fill="url(#tbtn)" stroke="#40454d" stroke-width="2"/>
+    <text x="${cx}" y="${cy + 6}" class="lbl" font-size="16" text-anchor="middle">${label}</text></g>`;
+}
+
+/* Rotate the mode dial so `pos` sits at the index mark (bottom), and light up the Still/Movie label. */
+function setDials(root, mode, smq) {
+  const rot = root.querySelector('.mode-rot');
+  if (rot) {
+    const pos = mode === 'MR3+' ? '✱' : mode;
+    const i = Math.max(0, MODE_POS.indexOf(pos));
+    rot.setAttribute('transform', `translate(800 360) rotate(${i * 45})`);
+    rot.querySelectorAll('.dial-lbl').forEach(t => t.classList.toggle('on', t.dataset.pos === pos));
+  }
+  root.querySelectorAll('.smq-lbl').forEach(t => t.classList.toggle('on', t.dataset.smq === smq));
+}
+
+/* Crop the top view to the controls that matter, so it can be drawn larger. */
+function cropTop(root, ids) {
+  const svg = root.querySelector('svg.cam.top'); if (!svg) return;
+  const pts = ids.map(id => CONTROLS[id]).filter(c => c && c.view === 'top');
+  if (!pts.length) { svg.setAttribute('viewBox', '0 0 1200 560'); return; }
+  let x0 = Math.min(...pts.map(c => c.x - (c.r || 40))) - 70, x1 = Math.max(...pts.map(c => c.x + (c.r || 40))) + 70;
+  let y0 = Math.min(...pts.map(c => c.y - (c.r || 40))) - 60, y1 = Math.max(...pts.map(c => c.y + (c.r || 40))) + 70;
+  let w = Math.max(520, x1 - x0), h = Math.max(300, y1 - y0);
+  if (w / h < 1.75) w = h * 1.75; else h = w / 1.75;
+  const cx = (x0 + x1) / 2, cy = (y0 + y1) / 2;
+  x0 = Math.max(0, Math.min(1200 - w, cx - w / 2)); y0 = Math.max(0, Math.min(560 - h, cy - h / 2));
+  if (h > 560) { h = 560; y0 = 0; }
+  svg.setAttribute('viewBox', `${x0.toFixed(0)} ${y0.toFixed(0)} ${w.toFixed(0)} ${h.toFixed(0)}`);
+}
+
+/* Pulsing rings + numbered badges on the controls to use. */
+function highlight(root, ids, opts = {}) {
+  root.querySelectorAll('.ctrl').forEach(g => g.classList.remove('hot', 'sel'));
+  root.querySelectorAll('.hl').forEach(h => h.innerHTML = '');
+  ids.forEach((id, n) => {
+    const c = CONTROLS[id];
+    if (!c) return;
+    root.querySelectorAll(`.ctrl[data-ctrl="${id}"]`).forEach(g => g.classList.add(opts.select ? 'sel' : 'hot'));
+    const svg = root.querySelector(`svg.cam.${c.view}`);
+    if (!svg) return;
+    const r = (c.r || (id === 'AFON' ? 36 : 28)) + 12;
+    const badge = opts.numbers === false ? '' :
+      `<g class="badge"><circle cx="${c.x + r * 0.78}" cy="${c.y - r * 0.78}" r="17"/><text x="${c.x + r * 0.78}" y="${c.y - r * 0.78 + 6}" text-anchor="middle">${n + 1}</text></g>`;
+    const [lx, ly, la] = c.lbl || [c.x, c.y + r + 24, 'middle'];
+    const label = opts.labels === false ? '' : `<text class="clbl" x="${lx}" y="${ly}" text-anchor="${la}">${esc(c.short || c.name)}</text>`;
+    svg.querySelector('.hl').insertAdjacentHTML('beforeend',
+      `<circle class="ring" cx="${c.x}" cy="${c.y}" r="${r}"/><circle class="ring pulse" cx="${c.x}" cy="${c.y}" r="${r}"/>${badge}${label}`);
+  });
+}
+
+function labelAll(root) {
+  Object.entries(CONTROLS).forEach(([id, c]) => {
+    const svg = root.querySelector(`svg.cam.${c.view}`); if (!svg || id.startsWith('W_') || ['CENTER', 'C1', 'C2', 'C3', 'MENU', 'AFON', 'AEL', 'FN'].includes(id)) return;
+    const r = (c.r || 28) + 12;
+    const [lx, ly, la] = c.lbl || [c.x, c.y + r + 24, 'middle'];
+    svg.querySelector('.hl').insertAdjacentHTML('afterbegin', `<text class="clbl soft" x="${lx}" y="${ly}" text-anchor="${la}">${esc(c.short || c.name)}</text>`);
+  });
+}
+
+/* ---------- screen renderers (HTML inside the screen overlay) ---------- */
+const ICONS = {
+  star: '<path d="M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.9 6.7 19.4l1.2-6L3.4 9.3l6-.7z"/>',
+  home: '<path d="M4 11l8-7 8 7v9h-5v-5H9v5H4z"/>',
+  cam: '<path d="M4 8h3l2-2h6l2 2h3v11H4z"/><circle cx="12" cy="13" r="3.4" fill="currentColor" stroke="none" opacity=".0"/><circle cx="12" cy="13" r="3.4"/>',
+  exp: '<rect x="4" y="4" width="16" height="16" rx="2"/><path d="M7 9h5M9.5 6.5v5M13 16h5"/>',
+  af: '<text x="12" y="16" font-size="9.5" text-anchor="middle" fill="currentColor" stroke="none" font-weight="700">AF</text>',
+  play: '<rect x="4" y="6" width="16" height="12" rx="2"/><path d="M10 9l5 3-5 3z" fill="currentColor"/>',
+  globe: '<circle cx="12" cy="12" r="8"/><path d="M4 12h16M12 4c3 3 3 13 0 16M12 4c-3 3-3 13 0 16"/>',
+  tool: '<rect x="4" y="9" width="16" height="10" rx="2"/><path d="M9 9V6h6v3M4 13h16"/>',
+};
+const icon = k => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round">${ICONS[k]}</svg>`;
+
+const PER_PAGE = 7;
+function pageInfo(tree, ti, gi, ii) {
+  let total = 0, cur = 1;
+  tree.forEach((t, a) => t.groups.forEach((g, b) => {
+    const pages = Math.max(1, Math.ceil(g[1].length / PER_PAGE));
+    if (a === ti && b === gi) cur = total + 1 + Math.floor(Math.max(0, ii) / PER_PAGE);
+    total += pages;
+  }));
+  return `${cur}/${total}`;
+}
+function windowed(list, idx, size) {
+  if (list.length <= size) return { start: 0, items: list };
+  let start = Math.max(0, Math.min(list.length - size, idx - Math.floor(size / 2)));
+  return { start, items: list.slice(start, start + size) };
+}
+
+/* loc = {mode, tab, group, item, set, stage(0-3), noPicker, options} */
+function menuScreen(loc) {
+  const tree = buildTree(loc.mode);
+  const ti = Math.max(0, tree.findIndex(t => t.name === loc.tab));
+  const tab = tree[ti];
+  const gi = Math.max(0, tab.groups.findIndex(g => g[0] === loc.group));
+  const group = tab.groups[gi];
+  const ii = group ? group[1].indexOf(loc.item) : -1;
+  const st = loc.stage ?? 3;
+  const meta = TAB_META[tab.name];
+
+  const rail = tree.map((t, a) => {
+    const m = TAB_META[t.name];
+    return `<div class="rt${a === ti ? ' on' : ''}" style="--tc:${m.color}">${icon(m.icon)}</div>`;
+  }).join('');
+
+  const gw = windowed(tab.groups, gi, PER_PAGE);
+  const groups = gw.items.map((g, k) => {
+    const n = gw.start + k;
+    return `<div class="mg${n === gi && st >= 1 ? ' on' : ''}${n === gi && st >= 2 ? ' open' : ''}"><span class="num">${tab.name === 'My Menu' || tab.name === 'Main' ? '' : n + 1}</span>${esc(g[0])}</div>`;
+  }).join('');
+
+  const items = group ? group[1] : [];
+  const iw = windowed(items, Math.max(0, ii), PER_PAGE);
+  const itemRows = iw.items.map((it, k) => {
+    const n = iw.start + k;
+    return `<div class="mi${n === ii && st >= 2 ? ' on' : ''}">${esc(displayName(it))}</div>`;
+  }).join('');
+
+  let picker = '';
+  if (st >= 3 && !loc.noPicker && loc.set && loc.set.length) picker = pickerHTML(loc);
+
+  return `<div class="scr menu" style="--tc:${meta.color}">
+    <div class="mh"><span>${esc(tab.name === 'Main' ? 'Main' : tab.name)}</span><span class="pg">${pageInfo(tree, ti, gi, ii)}</span></div>
+    <div class="mb"><div class="rail">${rail}</div><div class="groups">${groups}</div><div class="items">${itemRows}</div></div>
+    <div class="mf"><span>◉ Select</span><span><b>MENU</b> Close</span></div>
+    ${picker}
+  </div>`;
+}
+
+function pickerHTML(loc) {
+  const title = displayName(loc.item);
+  if (loc.set.length === 1) {
+    const [label, value] = loc.set[0];
+    const opts = loc.options || OPTIONS[label] || OPTIONS[displayName(loc.item)];
+    if (opts && opts.some(o => valueMatch(o, value))) {
+      const idx = opts.findIndex(o => valueMatch(o, value));
+      const w = windowed(opts, idx, 6);
+      return `<div class="pick"><div class="ph">${esc(label)}</div>${w.items.map(o =>
+        `<div class="po${valueMatch(o, value) ? ' on' : ''}"><span>${esc(o)}</span>${valueMatch(o, value) ? '<i>✓</i>' : ''}</div>`).join('')}</div>`;
+    }
+  }
+  return `<div class="pick"><div class="ph">${esc(title)}</div>${loc.set.slice(0, 8).map(([k, v]) =>
+    `<div class="pr"><span>${esc(k)}</span><b>${esc(v)}</b></div>`).join('')}</div>`;
+}
+function valueMatch(opt, value) {
+  const a = opt.toLowerCase().replace(/[^a-z0-9/:]/g, ''), b = value.toLowerCase().replace(/[^a-z0-9/:]/g, '');
+  return a === b || (b.startsWith(a) && a.length > 3) || (a.length > 4 && b.includes(a));
+}
+
+/* Shooting-info display, like the camera's live view. */
+function infoScreen(p, opts = {}) {
+  const s = p.s || {};
+  const still = p.mode === 'Still';
+  const cue = k => opts.changed && opts.changed.includes(k) ? ' chg' : '';
+  if (p.reserved) return `<div class="scr info"><div class="empty">MR${p.mr} · reserved for astro<br><small>Not set up yet</small></div></div>`;
+  const left = still
+    ? `<div class="mode"><span class="mr">MR${p.mr}</span><b>${esc(s.Mode || 'A')}</b></div>`
+    : `<div class="mode"><span class="mr">MR${p.mr}</span><b>M</b><small>Flexible</small></div>`;
+  const top = still
+    ? `<span>▣1</span><span class="${cue('File')}">${esc((s.File || '').replace('RAW & HEIF', 'RAW+H').replace('HEIF', 'H'))} ${esc(s['HEIF quality'] === 'Extra fine' ? 'X.FINE' : (s['HEIF quality'] || '').toUpperCase())}</span><span>66M</span><span>AF-C</span>`
+    : `<span>STBY</span><span class="${cue('Format')}">${esc(s.Format || '')}</span><span class="${cue('Frame rate')}">${esc(s['Frame rate'] || '')}</span><span class="${cue('Bitrate')}">${esc((s.Bitrate || '').replace(' 4:2:2 10bit', ''))}</span>`;
+  const right = still
+    ? [s.Drive, s['Shutter type'] === 'Electronic' ? 'ELEC' : 'MECH', s.Look, s.Subject, s.SteadyShot === 'Off' ? 'IBIS OFF' : ''].filter(Boolean)
+    : [s.Profile && s.Profile.startsWith('PP11') ? 'S-Cinetone' : 'S-Log3', s.Zebra && s.Zebra.startsWith('On') ? 'ZEBRA' : '', s['Dual Gain'] === 'On' ? 'DUAL GAIN' : '', s.Proxy && s.Proxy.startsWith('On') ? 'PROXY' : '', s.Subject].filter(Boolean);
+  return `<div class="scr info">
+    <div class="it">${top}<span class="bat">▮▮▮</span></div>
+    <div class="im">${left}<div class="iright">${right.map(r => `<span>${esc(r)}</span>`).join('')}</div>
+      <div class="frame"><i></i><i></i><i></i><i></i></div></div>
+    <div class="ib"><span class="${cue('Shutter')}">${esc((s.Shutter || '').replace(/ \(.*\)/, ''))}</span><span class="${cue('Aperture')}">${esc((s.Aperture || '').replace('f/', 'F'))}</span><span>±0.0</span><span class="${cue('ISO')}">ISO ${esc((s.ISO || '').replace('Auto 100–12800', 'AUTO').replace('Auto', 'AUTO'))}</span></div>
+  </div>`;
+}
+
+function regScreen(step, registered) {
+  const p = presetById(step.preset);
+  const bank = PRESETS.filter(x => x.mode === p.mode);
+  const rows = Array.from({ length: 10 }, (_, i) => {
+    const n = i + 1;
+    const here = bank.find(x => x.mr === n);
+    const isT = n === p.mr;
+    const name = isT ? p.name : here && registered.has(here.id) ? here.name : '—';
+    return `<div class="rs${isT ? ' on' : ''}"><span>MR${n}</span><span>${esc(name)}</span></div>`;
+  });
+  return `<div class="scr reg"><div class="mh"><span>Camera Set. Memory · ${p.mode}</span><span class="pg">Title: ${esc(p.name)}</span></div>
+    <div class="rgrid">${rows.join('')}</div><div class="mf"><span>◉ Register</span><span><b>MENU</b> Back</span></div></div>`;
+}
+
+function driveScreen(target) {
+  const opts = ['Single Shooting', 'Cont. Shooting: Hi+', 'Cont. Shooting: Hi', 'Cont. Shooting: Mid', 'Cont. Shooting: Lo', 'Self-timer(Single): 2 Sec', 'Cont. Bracket'];
+  return `<div class="scr reg"><div class="mh"><span>Drive Mode</span><span class="pg">◀ on the wheel</span></div>
+    <div class="dlist">${opts.map(o => `<div class="po${o === target ? ' on' : ''}"><span>${esc(o)}</span>${o === target ? '<i>✓</i>' : ''}</div>`).join('')}</div></div>`;
+}
+
+function blankScreen(text) {
+  return `<div class="scr info"><div class="empty">${text}</div></div>`;
+}
+</script>
+<script>
+/* α7R VI Setup — app */
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const KEY = 'a7rvi-setup-v3';
+const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+const state = { view: 'setup', step: 0, done: new Set(), mr: 'P1', bmode: 'Still', ctrl: null, follow: null, notes: '' };
+try {
+  const saved = JSON.parse(localStorage.getItem(KEY) || '{}');
+  if (Number.isInteger(saved.step)) state.step = Math.min(saved.step, STEPS.length - 1);
+  if (Array.isArray(saved.done)) state.done = new Set(saved.done);
+  if (saved.notes) state.notes = saved.notes;
+} catch (e) { /* storage unavailable */ }
+function save() {
+  try { localStorage.setItem(KEY, JSON.stringify({ step: state.step, done: [...state.done], notes: state.notes })); } catch (e) { }
+}
+
+/* ---------- camera mounting ---------- */
+function cameraHTML(opts = {}) {
+  return `<div class="camera${opts.top ? ' with-top' : ''}">
+    <div class="topwrap"${opts.top ? '' : ' hidden'}>${topSVG()}</div>
+    <div class="rearwrap">${rearSVG()}<div class="screen" aria-live="polite"></div></div>
+    <div class="scrtools"><button class="tl replay">↻ Replay</button><button class="tl zoom">⤢ Bigger screen</button></div>
+    <div class="mscreen"><div class="screen"></div></div></div>`;
+}
+function wireCamera(root, onCtrl) {
+  root.querySelectorAll('.ctrl').forEach(g => {
+    g.addEventListener('click', () => onCtrl && onCtrl(g.dataset.ctrl));
+    g.addEventListener('mouseenter', () => showTip(root, g.dataset.ctrl, g));
+    g.addEventListener('mouseleave', () => hideTip(root));
+  });
+  const z = root.querySelector('.zoom');
+  if (z) z.onclick = () => openZoom(root.querySelector('.rearwrap .screen').innerHTML);
+}
+function showTip(root, id, g) {
+  const c = CONTROLS[id]; if (!c) return;
+  let tip = root.querySelector('.tip');
+  if (!tip) { tip = document.createElement('div'); tip.className = 'tip'; root.querySelector('.camera').appendChild(tip); }
+  tip.textContent = c.name;
+  const rb = root.querySelector('.camera').getBoundingClientRect(), gb = g.getBoundingClientRect();
+  tip.style.left = (gb.left - rb.left + gb.width / 2) + 'px';
+  tip.style.top = (gb.top - rb.top - 8) + 'px';
+  tip.hidden = false;
+}
+function hideTip(root) { const t = root.querySelector('.tip'); if (t) t.hidden = true; }
+function openZoom(html) {
+  const d = $('#zoom');
+  d.querySelector('.zbody').innerHTML = html;
+  d.hidden = false;
+}
+
+function setScreens(host, html) { host.querySelectorAll('.screen').forEach(e => e.innerHTML = html); }
+
+/* ---------- step helpers ---------- */
+const phaseOf = s => PHASES.findIndex(p => p.id === s.phase);
+const phaseIdx = s => STEPS.filter(x => x.phase === s.phase).indexOf(s) + 1;
+function stepTitle(s) {
+  if (s.title) return s.title;
+  if (s.set.length === 1) return s.set[0][0] === displayName(s.item) ? displayName(s.item) : s.set[0][0];
+  return displayName(s.item);
+}
+function crumbs(s) {
+  if (s.kind !== 'menu' && s.kind !== 'reg') return '';
+  const tree = buildTree(s.mode);
+  const t = tree.find(x => x.name === s.tab);
+  const gi = t.groups.findIndex(g => g[0] === s.group);
+  const meta = TAB_META[s.tab];
+  const num = s.tab === 'My Menu' ? '' : (gi + 1) + ' ';
+  return `<div class="crumbs"><span class="chip mode">${s.mode === 'Still' ? '▣ Still' : '▸ Movie'}</span><span class="chip tab" style="--tc:${meta.color}">${esc(s.tab)}</span><span class="sep">›</span><span class="chip">${esc(num + s.group)}</span><span class="sep">›</span><span class="chip item">${esc(displayName(s.item))}</span></div>`;
+}
+function ctrlsFor(s) {
+  if (s.kind === 'menu' || s.kind === 'reg') return ['MENU', 'WHEEL', 'CENTER'];
+  return s.ctrls || [];
+}
+function dialFor(idx, list) {
+  for (let i = idx; i >= 0; i--) if (list[i].dial) return list[i].dial;
+  return { mode: 'A', smq: 'Still' };
+}
+function needsTop(s) { return ctrlsFor(s).some(c => CONTROLS[c] && CONTROLS[c].view === 'top'); }
+function registeredBefore(idx, list) {
+  const r = new Set();
+  for (let i = 0; i < idx; i++) if (list[i].kind === 'reg') r.add(list[i].preset);
+  return r;
+}
+function presetAt(idx, list) {
+  const s = list[idx];
+  if (s.preset) return presetById(s.preset);
+  return null;
+}
+function sameSubmenu(idx, list) {
+  const s = list[idx], p = list[idx - 1];
+  return p && s.kind === 'menu' && p.kind === 'menu' && p.mode === s.mode && p.tab === s.tab && p.group === s.group;
+}
+
+/* ---------- the step player (used by Setup and Follow a list) ---------- */
+let anim = [];
+function clearAnim() { anim.forEach(clearTimeout); anim = []; }
+
+function renderPlayer(host, list, idx, opts) {
+  const s = list[idx];
+  const top = needsTop(s) || s.dial && (s.kind === 'hw' || s.kind === 'test');
+  host.innerHTML = `<div class="stage">
+    <div class="camcol">${cameraHTML({ top })}</div>
+    <aside class="card">${cardHTML(list, idx, opts)}</aside></div>`;
+  wireCamera(host, id => { highlight(host, [id], { numbers: false }); });
+  const dial = dialFor(idx, list);
+  setDials(host, s.dial ? s.dial.mode : dial.mode, s.dial ? s.dial.smq : dial.smq);
+  cropTop(host, s.dial ? [...ctrlsFor(s), 'MODE'] : ctrlsFor(s));
+  playScreen(host, list, idx);
+  host.querySelector('.replay').onclick = () => playScreen(host, list, idx);
+  wireCard(host, list, idx, opts);
+}
+
+function playScreen(host, list, idx) {
+  clearAnim();
+  const s = list[idx], ctrls = ctrlsFor(s);
+  const scr = { set innerHTML(h) { host.querySelectorAll('.screen').forEach(e => e.innerHTML = h); } };
+  if (s.kind === 'menu') {
+    const loc = { ...s, stage: 0 };
+    const show = st => { scr.innerHTML = menuScreen({ ...loc, stage: st }); highlight(host, ctrls); markActive(host, ctrls[st === 0 ? 0 : st === 3 ? 2 : 1]); };
+    if (reduced) { show(3); return; }
+    show(0);
+    [1, 2, 3].forEach((st, k) => anim.push(setTimeout(() => show(st), 520 * (k + 1))));
+  } else if (s.kind === 'reg') {
+    const show = st => {
+      scr.innerHTML = st < 3 ? menuScreen({ ...s, stage: st, noPicker: true }) : regScreen(s, registeredBefore(idx, list));
+      highlight(host, ctrls); markActive(host, ctrls[st === 0 ? 0 : st === 3 ? 2 : 1]);
+    };
+    if (reduced) { show(3); return; }
+    show(0);
+    [1, 2, 3].forEach((st, k) => anim.push(setTimeout(() => show(st), 520 * (k + 1))));
+  } else if (s.screen === 'drive') {
+    scr.innerHTML = driveScreen(s.driveTo);
+    highlight(host, ctrls);
+  } else {
+    const p = presetAt(idx, list);
+    scr.innerHTML = p ? infoScreen(p, { changed: s.set.map(x => x[0].replace('Front dial', 'Aperture').replace('Rear dial L', 'Shutter').replace('Control wheel', 'Shutter').replace(/ISO.*/, 'ISO')) })
+      : s.kind === 'test' ? infoScreen(presetById('P1')) : blankScreen(s.mode === 'Movie' ? 'Movie · M' : 'Still · A');
+    highlight(host, ctrls);
+  }
+}
+function markActive(host, id) {
+  host.querySelectorAll('.ring.pulse').forEach(r => r.classList.remove('active'));
+  const c = CONTROLS[id]; if (!c) return;
+  host.querySelectorAll(`svg.cam.${c.view} .ring.pulse`).forEach(r => {
+    if (+r.getAttribute('cx') === c.x && +r.getAttribute('cy') === c.y) r.classList.add('active');
+  });
+}
+
+function cardHTML(list, idx, opts) {
+  const s = list[idx];
+  const p = presetAt(idx, list);
+  const total = list.length;
+  const phases = opts.follow ? '' : `<div class="phases">${PHASES.map((ph, i) => {
+    const steps = STEPS.filter(x => x.phase === ph.id);
+    const done = steps.filter(x => state.done.has(x.id)).length;
+    const cur = phaseOf(s) === i;
+    return `<button class="ph${cur ? ' cur' : ''}" data-phase="${ph.id}"><span class="pn">${i + 1}</span><span class="pt">${ph.name}</span><span class="bar"><i style="width:${Math.round(done / steps.length * 100)}%"></i></span></button>`;
+  }).join('')}</div>`;
+  const kindLabel = { menu: 'Menu', hw: 'Buttons & dials', reg: 'Save preset', test: 'Test', info: '' }[s.kind] || '';
+  const how = s.kind === 'menu' || s.kind === 'reg'
+    ? `<p class="how"><span class="k">1</span> MENU <span class="k">2</span> wheel ▲▼ to move, ▶ to go right <span class="k">3</span> center to choose</p>`
+    : s.kind === 'hw' && (s.ctrls || []).length ? `<p class="how">${s.ctrls.map((c, i) => `<span class="k">${i + 1}</span> ${esc(CONTROLS[c].name)}`).join(' ')}</p>` : '';
+  const same = sameSubmenu(idx, list) ? `<div class="same">Same submenu as the last step — don't leave it.</div>` : '';
+  const isDone = opts.follow ? false : state.done.has(s.id);
+  return `${phases}
+    <div class="meta"><span>${opts.follow ? `Step ${idx + 1} of ${total}` : `${esc(PHASES[phaseOf(s)].name)} · ${phaseIdx(s)} of ${STEPS.filter(x => x.phase === s.phase).length}`}</span>${p ? `<span class="pchip ${p.mode === 'Still' ? 'still' : 'movie'}">MR${p.mr} · ${esc(p.name)}</span>` : ''}<span class="kind">${kindLabel}</span></div>
+    <h2>${esc(stepTitle(s))}${s.check ? ' <span class="tag">check</span>' : ''}</h2>
+    ${crumbs(s)}
+    ${same}
+    <ul class="set">${s.set.map(([k, v]) => `<li><span>${esc(k)}</span><b>${esc(v)}</b></li>`).join('')}</ul>
+    ${how}
+    ${s.why ? `<p class="why">${esc(s.why)}</p>` : ''}
+    <div class="nav">
+      <button class="btn ghost" data-act="prev"${idx === 0 ? ' disabled' : ''}>← Back</button>
+      ${opts.follow ? '' : `<button class="btn ghost small" data-act="list">All steps</button>`}
+      <button class="btn primary" data-act="next">${idx === total - 1 ? (opts.follow ? 'Finish' : 'Done ✓') : isDone ? 'Next →' : 'Done, next →'}</button>
+    </div>`;
+}
+
+function wireCard(host, list, idx, opts) {
+  host.querySelector('[data-act="prev"]').onclick = () => opts.go(idx - 1);
+  host.querySelector('[data-act="next"]').onclick = () => {
+    if (!opts.follow) { state.done.add(list[idx].id); save(); }
+    if (idx < list.length - 1) opts.go(idx + 1); else opts.finish && opts.finish();
+  };
+  const l = host.querySelector('[data-act="list"]');
+  if (l) l.onclick = openStepList;
+  host.querySelectorAll('.ph').forEach(b => b.onclick = () => opts.go(STEPS.findIndex(x => x.phase === b.dataset.phase)));
+}
+
+/* ---------- views ---------- */
+function renderSetup() {
+  renderPlayer($('#v-setup'), STEPS, state.step, {
+    go: i => { state.step = Math.max(0, Math.min(STEPS.length - 1, i)); save(); renderSetup(); updateProgress(); },
+    finish: () => { state.view = 'camera'; route(); },
+  });
+}
+
+function openStepList() {
+  const d = $('#steps');
+  let html = '', lastHead = '';
+  STEPS.forEach((s, i) => {
+    const ph = PHASES[phaseOf(s)];
+    const p = s.preset ? presetById(s.preset) : null;
+    const head = ph.name + (p ? ` — MR${p.mr} ${p.name}` : s.phase === 'video' ? ' — Movie basics' : '');
+    if (head !== lastHead) { html += `<h4>${esc(head)}</h4>`; lastHead = head; }
+    html += `<button class="sl${i === state.step ? ' cur' : ''}${state.done.has(s.id) ? ' done' : ''}" data-i="${i}"><span class="ck">${state.done.has(s.id) ? '✓' : i + 1}</span>${esc(stepTitle(s))}<small>${s.kind === 'menu' ? esc(s.tab + ' › ' + s.group) : ''}</small></button>`;
+  });
+  d.querySelector('.dbody').innerHTML = html;
+  d.hidden = false;
+  d.querySelectorAll('.sl').forEach(b => b.onclick = () => { d.hidden = true; state.step = +b.dataset.i; save(); renderSetup(); });
+  const cur = d.querySelector('.sl.cur'); if (cur) cur.scrollIntoView({ block: 'center' });
+}
+
+function renderMyCamera() {
+  const host = $('#v-camera');
+  const p = presetById(state.mr);
+  const bank = m => PRESETS.filter(x => x.mode === m).map(x =>
+    `<button class="mrb${x.id === state.mr ? ' on' : ''}${x.reserved ? ' rsv' : ''}" data-id="${x.id}"><span class="n">${x.mr}</span><span>${esc(x.name)}</span></button>`).join('');
+  const base = presetById(p.mode === 'Still' ? 'P1' : 'V1');
+  const rows = Object.entries(p.s).map(([k, v]) => `<tr${p.id !== base.id && base.s[k] !== v ? ' class="diff"' : ''}><th>${esc(k)}</th><td>${esc(v)}</td></tr>`).join('');
+  const recall = p.mr <= 2 ? `${p.mode} dial → mode dial <b>${p.mr}</b>` : `${p.mode} dial → mode dial <b>✱</b> → MENU → Shoot Mode → <b>MR${p.mr}</b>`;
+  host.innerHTML = `<div class="stage">
+    <div class="camcol">${cameraHTML({ top: true })}</div>
+    <aside class="card">
+      <div class="banks"><div class="bk"><span class="bl">▣ Still</span>${bank('Still')}</div><div class="bk"><span class="bl">▸ Movie</span>${bank('Movie')}</div></div>
+      <h2>MR${p.mr} · ${esc(p.name)}</h2>
+      <p class="use"><b>Use for</b> ${esc(p.use)}<br><b>Not for</b> ${esc(p.avoid)}</p>
+      <p class="how">${recall}</p>
+      ${p.reserved ? '' : `<table class="spec">${rows}</table>${p.id !== base.id ? `<p class="hint"><i class="dot"></i> differs from ${esc(base.name)}</p>` : ''}`}
+    </aside></div>
+    <div class="below">
+      <section class="panel"><h3>Which preset?</h3><table class="pick-t">${PICKER.map(([sit, ph, vi]) =>
+        `<tr><td>${esc(sit)}</td><td>${ph ? `<button class="lnk" data-id="${ph}">▣ ${presetById(ph).mr} ${esc(presetById(ph).name)}</button>` : ''}</td><td>${vi ? `<button class="lnk" data-id="${vi}">▸ ${presetById(vi).mr} ${esc(presetById(vi).name)}</button>` : ''}</td></tr>`).join('')}</table></section>
+      <section class="panel"><h3>Set once (every preset)</h3><table class="pick-t">${UNIVERSAL.map(([k, v, w]) => `<tr><td>${esc(k)}</td><td><b>${esc(v)}</b></td><td class="m">${esc(w)}</td></tr>`).join('')}</table></section>
+    </div>`;
+  wireCamera(host, id => { state.view = 'buttons'; state.ctrl = id; route(); });
+  setDials(host, p.mr <= 2 ? String(p.mr) : '✱', p.mode);
+  setScreens(host, infoScreen(p));
+  cropTop(host, ['MODE', 'REC', 'C2']);
+  highlight(host, ['MODE'], { numbers: false, select: true });
+  host.querySelector('.replay').hidden = true;
+  $$('.mrb, .lnk', host).forEach(b => b.onclick = () => { state.mr = b.dataset.id; renderMyCamera(); window.scrollTo({ top: 0, behavior: 'smooth' }); });
+}
+
+function renderButtons() {
+  const host = $('#v-buttons');
+  const ids = Object.keys(CONTROLS);
+  const sel = state.ctrl && CONTROLS[state.ctrl] ? state.ctrl : 'C4';
+  const c = CONTROLS[sel];
+  host.innerHTML = `<div class="stage buttons">
+    <div class="camcol">${cameraHTML({ top: true })}</div>
+    <aside class="card">
+      <div class="seg"><button data-m="Still" class="${state.bmode === 'Still' ? 'on' : ''}">▣ Still</button><button data-m="Movie" class="${state.bmode === 'Movie' ? 'on' : ''}">▸ Movie</button></div>
+      <h2>${esc(c.name)}</h2>
+      <p class="big">${esc(state.bmode === 'Still' ? c.still : c.movie)}</p>
+      <p class="why">${esc(state.bmode === 'Still' ? 'In Movie: ' + c.movie : 'In Still: ' + c.still)}</p>
+      <div class="clist">${ids.map(id => `<button class="cl${id === sel ? ' on' : ''}" data-c="${id}">${esc(CONTROLS[id].name)}</button>`).join('')}</div>
+      <p class="hint">Tap any button on the drawing, or pick one from the list.</p>
+    </aside></div>`;
+  wireCamera(host, id => { state.ctrl = id; renderButtons(); });
+  setDials(host, state.bmode === 'Still' ? 'A' : 'M', state.bmode);
+  setScreens(host, blankScreen(`<b>${esc(c.name)}</b><br><small>${esc(state.bmode)}</small>`));
+  host.querySelector('.replay').hidden = true;
+  cropTop(host, []);
+  highlight(host, [sel], { numbers: false });
+  labelAll(host);
+  $$('.seg button', host).forEach(b => b.onclick = () => { state.bmode = b.dataset.m; renderButtons(); });
+  $$('.cl', host).forEach(b => b.onclick = () => { state.ctrl = b.dataset.c; renderButtons(); });
+}
+
+/* ---------- Find + Follow a list ---------- */
+function allEntries() {
+  const out = [];
+  ['Still', 'Movie'].forEach(mode => buildTree(mode).forEach(t => t.groups.forEach(([g, items]) => items.forEach(it => {
+    if (t.name === 'Main') return;
+    if (t.name === 'My Menu' && g === 'My Menu1') return;
+    out.push({ type: 'menu', mode, tab: t.name, group: g, item: it, name: displayName(it) });
+  }))));
+  Object.entries(ALIASES).forEach(([k, [tab, group, item, mode]]) => out.push({ type: 'menu', mode, tab, group, item, name: k, alias: true }));
+  Object.entries(CONTROLS).forEach(([id, c]) => out.push({ type: 'ctrl', id, name: c.name }));
+  PRESETS.forEach(p => out.push({ type: 'preset', id: p.id, name: `MR${p.mr} ${p.name} (${p.mode})` }));
+  return out;
+}
+const norm = s => s.toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+function search(q) {
+  const n = norm(q); if (!n) return [];
+  const words = n.split(' ');
+  const seen = new Set();
+  return allEntries().map(e => {
+    const name = norm(e.name);
+    let score = name === n ? 100 : name.startsWith(n) ? 80 : words.every(w => name.includes(w)) ? 60 : 0;
+    if (!score) return null;
+    if (e.alias) score -= 5;
+    return { ...e, score };
+  }).filter(Boolean).sort((a, b) => b.score - a.score || a.name.length - b.name.length)
+    .filter(e => { const k = e.type + (e.item || e.id) + (e.mode || ''); if (seen.has(k)) return false; seen.add(k); return true; }).slice(0, 14);
+}
+
+function renderFind() {
+  const host = $('#v-find');
+  if (state.follow) return renderFollow();
+  host.innerHTML = `<div class="stage">
+    <div class="camcol">${cameraHTML({ top: false })}</div>
+    <aside class="card">
+      <h2>Find a setting or button</h2>
+      <input id="q" type="search" placeholder="Try: burst, shot mark, zebra, C4, LUT, copyright" autocomplete="off">
+      <div id="res" class="res"></div>
+      <details class="follow"${state.notes ? '' : ''}><summary>Follow a list</summary>
+        <p class="why">Paste settings from a chat — one per line, like <code>Focus Area = Zone</code>. You'll get the same step-by-step view, sorted in menu order so you never go back and forth.</p>
+        <textarea id="fl" rows="6" placeholder="Drive Mode = Cont. Shooting: Hi\nRecognition Target = Bird\nShutter Type = Electronic Shutter">${esc(state.notes)}</textarea>
+        <div id="flmsg" class="hint"></div>
+        <button class="btn primary" id="flgo">Start</button>
+      </details>
+    </aside></div>`;
+  wireCamera(host, id => { state.view = 'buttons'; state.ctrl = id; route(); });
+  setScreens(host, blankScreen('Search on the right →'));
+  host.querySelector('.replay').hidden = true;
+  const q = $('#q', host), res = $('#res', host);
+  const show = e => {
+    $$('.r', res).forEach(b => b.classList.toggle('on', b.dataset.k === e.k));
+    if (e.type === 'menu') {
+      setScreens(host, menuScreen({ mode: e.mode, tab: e.tab, group: e.group, item: e.item, stage: 2, noPicker: true }));
+      highlight(host, ['MENU', 'WHEEL', 'CENTER']);
+      const tree = buildTree(e.mode), gi = tree.find(t => t.name === e.tab).groups.findIndex(g => g[0] === e.group) + 1;
+      $('#where', host)?.remove();
+      res.insertAdjacentHTML('afterend', `<p id="where" class="how">${e.mode === 'Still' ? '▣ Still' : '▸ Movie'} · <b>MENU</b> → <b>${esc(e.tab)}</b> → <b>${e.tab === 'My Menu' ? '' : gi + ' '}${esc(e.group)}</b> → <b>${esc(displayName(e.item))}</b></p>`);
+    } else if (e.type === 'ctrl') {
+      setScreens(host, blankScreen(`<b>${esc(CONTROLS[e.id].name)}</b><br><small>${esc(CONTROLS[e.id].still)}</small>`));
+      highlight(host, [e.id], { numbers: false });
+      $('#where', host)?.remove();
+    } else { state.mr = e.id; state.view = 'camera'; route(); }
+  };
+  q.oninput = () => {
+    const r = search(q.value);
+    res.innerHTML = r.map((e, i) => `<button class="r" data-k="${i}"><span class="rt-${e.type}">${e.type === 'menu' ? (e.mode === 'Still' ? '▣' : '▸') : e.type === 'ctrl' ? '◉' : 'MR'}</span>${esc(e.name)}<small>${e.type === 'menu' ? esc(e.tab + ' › ' + e.group) : e.type === 'ctrl' ? 'Button' : 'Preset'}</small></button>`).join('')
+      || (q.value ? '<p class="hint">Nothing found. Try a shorter word.</p>' : '');
+    $$('.r', res).forEach(b => b.onclick = () => show({ ...r[+b.dataset.k], k: b.dataset.k }));
+  };
+  $('#fl', host).oninput = e => { state.notes = e.target.value; save(); };
+  $('#flgo', host).onclick = () => {
+    const { steps, missing } = parseList($('#fl', host).value);
+    if (!steps.length) { $('#flmsg', host).textContent = 'No lines matched a menu item. Use the names shown on the camera.'; return; }
+    state.follow = { steps, idx: 0, missing };
+    renderFollow();
+  };
+}
+
+function parseList(text) {
+  const entries = allEntries().filter(e => e.type === 'menu' || e.type === 'ctrl');
+  const steps = [], missing = [];
+  text.split(/\n+/).map(l => l.trim()).filter(Boolean).forEach(line => {
+    const m = line.split(/\s*(?:=|:|→|->)\s*/);
+    const name = m[0], value = m.slice(1).join(': ') || 'see note';
+    const n = norm(name);
+    const hit = entries.find(e => norm(e.name) === n) || entries.find(e => norm(e.name).startsWith(n)) || entries.find(e => n.length > 3 && norm(e.name).includes(n));
+    if (!hit) { missing.push(line); return; }
+    if (hit.type === 'ctrl') steps.push({ kind: 'hw', mode: 'Still', title: CONTROLS[hit.id].name, set: [[CONTROLS[hit.id].name, value]], ctrls: [hit.id], why: '' });
+    else steps.push({ kind: 'menu', mode: hit.mode, tab: hit.tab, group: hit.group, item: hit.item, set: [[hit.alias ? name : displayName(hit.item), value]], why: '' });
+  });
+  // physical menu order: rail tab → group → item
+  const tree = { Still: buildTree('Still'), Movie: buildTree('Movie') };
+  const key = s => {
+    if (s.kind !== 'menu') return [-1, 0, 0];
+    const t = tree[s.mode], ti = t.findIndex(x => x.name === s.tab), g = t[ti].groups, gi = g.findIndex(x => x[0] === s.group);
+    return [ti, gi, g[gi][1].indexOf(s.item)];
+  };
+  steps.sort((a, b) => { const x = key(a), y = key(b); return x[0] - y[0] || x[1] - y[1] || x[2] - y[2]; });
+  // merge lines that land on the same item
+  const merged = [];
+  steps.forEach(s => {
+    const last = merged[merged.length - 1];
+    if (last && last.kind === 'menu' && s.kind === 'menu' && last.item === s.item && last.mode === s.mode) last.set.push(...s.set);
+    else merged.push(s);
+  });
+  return { steps: merged, missing };
+}
+
+function renderFollow() {
+  const host = $('#v-find');
+  const f = state.follow;
+  renderPlayer(host, f.steps, f.idx, {
+    follow: true,
+    go: i => { f.idx = Math.max(0, Math.min(f.steps.length - 1, i)); renderFollow(); },
+    finish: () => { state.follow = null; renderFind(); },
+  });
+  const card = host.querySelector('.card');
+  card.insertAdjacentHTML('afterbegin', `<div class="fbar"><span>Following your list</span><button class="btn ghost small" id="fexit">Exit</button></div>${f.missing.length ? `<p class="hint warn">Not found: ${f.missing.map(esc).join(' · ')}</p>` : ''}`);
+  $('#fexit', host).onclick = () => { state.follow = null; renderFind(); };
+}
+
+/* ---------- routing ---------- */
+function updateProgress() {
+  const n = STEPS.filter(s => state.done.has(s.id)).length;
+  $('#prog').innerHTML = `<i style="width:${Math.round(n / STEPS.length * 100)}%"></i><span>${n}/${STEPS.length}</span>`;
+}
+function route() {
+  clearAnim();
+  $$('nav.tabs button').forEach(b => b.classList.toggle('on', b.dataset.v === state.view));
+  $$('.view').forEach(v => { v.hidden = v.id !== 'v-' + state.view; if (v.hidden) v.innerHTML = ''; });
+  ({ setup: renderSetup, camera: renderMyCamera, buttons: renderButtons, find: renderFind })[state.view]();
+  updateProgress();
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+  $$('nav.tabs button').forEach(b => b.onclick = () => { state.view = b.dataset.v; route(); });
+  $('#zoom').onclick = e => { if (e.target.closest('.zclose') || e.target.id === 'zoom') $('#zoom').hidden = true; };
+  $('#steps').onclick = e => { if (e.target.closest('.dclose') || e.target.id === 'steps') $('#steps').hidden = true; };
+  $('#reset').onclick = () => { if (confirm('Clear all checkmarks and start from step 1?')) { state.done.clear(); state.step = 0; save(); route(); } };
+  document.addEventListener('keydown', e => {
+    if (e.target.matches('input, textarea')) return;
+    if (e.key === 'Escape') { $('#zoom').hidden = true; $('#steps').hidden = true; }
+    const player = state.view === 'setup' ? $('#v-setup') : state.view === 'find' && state.follow ? $('#v-find') : null;
+    if (!player) return;
+    if (e.key === 'ArrowRight') player.querySelector('[data-act="next"]')?.click();
+    if (e.key === 'ArrowLeft') player.querySelector('[data-act="prev"]')?.click();
+  });
+  route();
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>α7R VI Setup</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header>
+  <div class="brand">α7R VI Setup <span>· Jamie's camera</span></div>
+  <nav class="tabs" aria-label="Sections">
+    <button data-v="setup" class="on">Setup</button>
+    <button data-v="camera">My camera</button>
+    <button data-v="buttons">Buttons</button>
+    <button data-v="find">Find</button>
+  </nav>
+  <div class="progress"><div id="prog" title="Steps done"></div><button id="reset" title="Clear checkmarks">Reset</button></div>
+</header>
+<main>
+  <section id="v-setup" class="view"></section>
+  <section id="v-camera" class="view" hidden></section>
+  <section id="v-buttons" class="view" hidden></section>
+  <section id="v-find" class="view" hidden></section>
+</main>
+<div id="zoom" class="overlay" hidden><button class="zclose" aria-label="Close">✕</button><div class="zbox"><div class="zbody"></div></div></div>
+<div id="steps" class="overlay" hidden style="place-items: stretch; padding: 0;"><div class="drawer"><button class="dclose" aria-label="Close">✕</button><h3>All steps</h3><div class="dbody"></div></div></div>
+<script src="tree.js"></script>
+<script src="data.js"></script>
+<script src="camera.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
