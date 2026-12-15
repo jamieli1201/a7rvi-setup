@@ -4,7 +4,7 @@ const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const KEY = 'a7rvi-setup-v3';
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-const state = { view: 'setup', step: 0, done: new Set(), mr: 'P1', bmode: 'Still', ctrl: null, follow: null, notes: '' };
+const state = { bview: 'rear', pickedCtrl: null, view: 'setup', step: 0, done: new Set(), mr: 'P1', bmode: 'Still', ctrl: null, follow: null, notes: '' };
 try {
   const saved = JSON.parse(localStorage.getItem(KEY) || '{}');
   if (Number.isInteger(saved.step)) state.step = Math.min(saved.step, STEPS.length - 1);
@@ -17,9 +17,10 @@ function save() {
 
 /* ---------- camera mounting ---------- */
 function cameraHTML(opts = {}) {
-  return `<div class="camera${opts.top ? ' with-top' : ''}">
+  const rear = opts.rear !== false;
+  return `<div class="camera${opts.top ? ' with-top' : ''}${rear ? '' : ' top-only'}">
     <div class="topwrap"${opts.top ? '' : ' hidden'}>${topSVG()}</div>
-    <div class="rearwrap">${rearSVG()}<div class="screen" aria-live="polite"></div></div>
+    <div class="rearwrap"${rear ? '' : ' hidden'}>${rearSVG()}<div class="screen" aria-live="polite"></div></div>
     <div class="scrtools"><button class="tl replay">↻ Replay</button><button class="tl zoom">⤢ Bigger screen</button></div>
     <div class="mscreen"><div class="screen"></div></div></div>`;
 }
@@ -76,7 +77,7 @@ function dialFor(idx, list) {
   for (let i = idx; i >= 0; i--) if (list[i].dial) return list[i].dial;
   return { mode: 'A', smq: 'Still' };
 }
-function needsTop(s) { return ctrlsFor(s).some(c => CONTROLS[c] && CONTROLS[c].view === 'top'); }
+function needsTop(s) { return ctrlsFor(s).some(c => POS[c] && POS[c].top && !POS[c].rear); }
 function registeredBefore(idx, list) {
   const r = new Set();
   for (let i = 0; i < idx; i++) if (list[i].kind === 'reg') r.add(list[i].preset);
@@ -140,11 +141,7 @@ function playScreen(host, list, idx) {
   }
 }
 function markActive(host, id) {
-  host.querySelectorAll('.ring.pulse').forEach(r => r.classList.remove('active'));
-  const c = CONTROLS[id]; if (!c) return;
-  host.querySelectorAll(`svg.cam.${c.view} .ring.pulse`).forEach(r => {
-    if (+r.getAttribute('cx') === c.x && +r.getAttribute('cy') === c.y) r.classList.add('active');
-  });
+  host.querySelectorAll('.ring.pulse').forEach(r => r.classList.toggle('active', r.dataset.id === id));
 }
 
 function cardHTML(list, idx, opts) {
@@ -249,15 +246,18 @@ function renderButtons() {
   const ids = Object.keys(CONTROLS);
   const sel = state.ctrl && CONTROLS[state.ctrl] ? state.ctrl : 'C4';
   const c = CONTROLS[sel];
+  if (state.pickedCtrl !== sel) { state.bview = POS[sel] && POS[sel].rear ? 'rear' : 'top'; state.pickedCtrl = sel; }
+  const top = state.bview === 'top';
   host.innerHTML = `<div class="stage buttons">
-    <div class="camcol">${cameraHTML({ top: true })}</div>
+    <div class="camcol"><div class="seg view-seg"><button data-v="rear" class="${top ? '' : 'on'}">Back</button><button data-v="top" class="${top ? 'on' : ''}">Top</button></div>
+      ${cameraHTML({ top, rear: !top })}</div>
     <aside class="card">
       <div class="seg"><button data-m="Still" class="${state.bmode === 'Still' ? 'on' : ''}">▣ Still</button><button data-m="Movie" class="${state.bmode === 'Movie' ? 'on' : ''}">▸ Movie</button></div>
       <h2>${esc(c.name)}</h2>
       <p class="big">${esc(state.bmode === 'Still' ? c.still : c.movie)}</p>
       <p class="why">${esc(state.bmode === 'Still' ? 'In Movie: ' + c.movie : 'In Still: ' + c.still)}</p>
       <div class="clist">${ids.map(id => `<button class="cl${id === sel ? ' on' : ''}" data-c="${id}">${esc(CONTROLS[id].name)}</button>`).join('')}</div>
-      <p class="hint">Tap any button on the drawing, or pick one from the list.</p>
+      <p class="hint">Tap any button on the camera, or pick one from the list.</p>
     </aside></div>`;
   wireCamera(host, id => { state.ctrl = id; renderButtons(); });
   setDials(host, state.bmode === 'Still' ? 'A' : 'M', state.bmode);
@@ -266,7 +266,8 @@ function renderButtons() {
   cropTop(host, []);
   highlight(host, [sel], { numbers: false });
   labelAll(host);
-  $$('.seg button', host).forEach(b => b.onclick = () => { state.bmode = b.dataset.m; renderButtons(); });
+  $$('.seg button[data-m]', host).forEach(b => b.onclick = () => { state.bmode = b.dataset.m; renderButtons(); });
+  $$('.view-seg button', host).forEach(b => b.onclick = () => { state.bview = b.dataset.v; state.pickedCtrl = sel; renderButtons(); });
   $$('.cl', host).forEach(b => b.onclick = () => { state.ctrl = b.dataset.c; renderButtons(); });
 }
 

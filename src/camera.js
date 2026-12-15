@@ -4,218 +4,126 @@
 const NS = 'http://www.w3.org/2000/svg';
 const esc = x => String(x).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
-/* ---------- shared defs ---------- */
-function defs(id) {
-  return `<defs>
-    <linearGradient id="${id}body" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#2c3036"/><stop offset="1" stop-color="#1c1f23"/></linearGradient>
-    <linearGradient id="${id}btn" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#2a2e34"/><stop offset="1" stop-color="#15171a"/></linearGradient>
-    <radialGradient id="${id}glass" cx=".35" cy=".3" r=".9">
-      <stop offset="0" stop-color="#2c3a48"/><stop offset=".6" stop-color="#0b0f14"/><stop offset="1" stop-color="#050608"/></radialGradient>
-    <pattern id="${id}knurl" width="6" height="6" patternUnits="userSpaceOnUse">
-      <rect width="6" height="6" fill="#1b1d21"/><rect width="3" height="6" fill="#2b2f35"/></pattern>
-    <pattern id="${id}leather" width="9" height="9" patternUnits="userSpaceOnUse">
-      <rect width="9" height="9" fill="#1d2024"/><circle cx="2.5" cy="2.5" r="1.4" fill="#262a2f"/><circle cx="7" cy="6.5" r="1.2" fill="#24272c"/></pattern>
-    <pattern id="${id}dots" width="7" height="7" patternUnits="userSpaceOnUse">
-      <rect width="7" height="7" fill="#22252a"/><circle cx="3.5" cy="3.5" r="1.6" fill="#33373e"/></pattern>
-  </defs>`;
+/* ---------- geometry from coords.json (2400-px image space) ---------- */
+const VIEW = { rear: { w: COORDS.rear.width, h: COORDS.rear.height }, top: { w: COORDS.top.width, h: COORDS.top.height } };
+const POS = {};
+['rear', 'top'].forEach(v => Object.entries(COORDS[v].controls).forEach(([id, p]) => { (POS[id] = POS[id] || {})[v] = { ...p }; }));
+POS.SCREEN = { rear: { ...COORDS.rear.screen } };
+POS.SCREEN.rear.rect = true; POS.APRING.top.rect = true;
+// the rear dials are seen edge-on from the back: keep their rings small
+['REARL', 'REARR'].forEach(id => { POS[id].rear.r = 92; POS[id].rear.y += 4; });
+const MODE_C = POS.MODE.top;
+
+/* where each name label sits: below | above | left | right */
+const LDIR = {
+  rear: { EVF: 'right', JOY: 'right', FN: 'right', WHEEL: 'rightlow', W_UP: 'above', W_LEFT: 'left', W_RIGHT: 'right', PLAY: 'left', C4: 'right', SCREEN: 'above', REARL: 'above', REARR: 'above', SMQ: 'above' },
+  top: { MODE: 'left', SMQ: 'above', C2: 'above', REC: 'right', LAMP: 'left', SHUTTER: 'left', FRONT: 'right', REARL: 'left', LENSBTN: 'right', ZOOM: 'right', APRING: 'right' },
+};
+function labelPos(id, view, p) {
+  const d = (LDIR[view] || {})[id] || 'below';
+  if (p.rect) {
+    if (d === 'right') return [p.x + p.w + 34, p.y + p.h / 2 + 15, 'start'];
+    return [p.x + p.w / 2, p.y - 30, 'middle'];
+  }
+  const r = p.r + 44;
+  return d === 'above' ? [p.x, p.y - r - 16, 'middle'] : d === 'left' ? [p.x - r - 6, p.y + 15, 'end']
+    : d === 'right' ? [p.x + r + 6, p.y + 15, 'start'] : d === 'rightlow' ? [p.x + r - 10, p.y + 78, 'start'] : [p.x, p.y + r + 44, 'middle'];
 }
 
-const btn = (ctrl, cx, cy, r, label, extra = '') =>
-  `<g class="ctrl" data-ctrl="${ctrl}"><circle cx="${cx}" cy="${cy}" r="${r}" fill="url(#rbtn)" stroke="#3b4048" stroke-width="2"/>${
-    label ? `<text x="${cx}" y="${cy + r * 0.28}" class="lbl" font-size="${Math.max(12, r * 0.62)}" text-anchor="middle">${label}</text>` : ''}${extra}</g>`;
-
-/* ---------- rear view: viewBox 0 0 1200 700 ---------- */
-function rearSVG() {
-  return `<svg class="cam rear" viewBox="0 0 1200 700" xmlns="${NS}" role="img" aria-label="Back of the camera">
-  ${defs('r')}
-  <!-- dials peeking over the top edge -->
-  <g class="ctrl" data-ctrl="SMQ"><rect x="738" y="118" width="86" height="36" rx="8" fill="#1a1c20" stroke="#353a41"/>
-    <text x="781" y="142" class="lbl dim" font-size="15" text-anchor="middle">▣ ▸ S&amp;Q</text></g>
-  <g class="ctrl" data-ctrl="REARL"><rect x="840" y="112" width="128" height="40" rx="14" fill="url(#rknurl)" stroke="#3a3f46"/></g>
-  <g class="ctrl" data-ctrl="REARR"><rect x="990" y="104" width="126" height="48" rx="16" fill="url(#rknurl)" stroke="#3a3f46"/></g>
-
-  <!-- body -->
-  <path d="M74 150 H300 Q306 52 360 46 H660 Q716 52 722 150 H1126 Q1160 150 1160 184 V636 Q1160 670 1126 670 H74 Q40 670 40 636 V184 Q40 150 74 150 Z"
-        fill="url(#rbody)" stroke="#3a3f46" stroke-width="2"/>
-  <path d="M1010 230 H1120 Q1146 230 1146 256 V600 Q1146 640 1110 646 H1030 Q1008 640 1006 610 Z" fill="url(#rleather)" opacity=".95"/>
-  <text x="70" y="186" class="lbl dim" font-size="15">⊶</text>
-
-  <!-- top-left buttons -->
-  ${btn('C3', 126, 214, 22, 'C3')}
-  <g class="ctrl" data-ctrl="MENU"><rect x="180" y="194" width="104" height="40" rx="20" fill="url(#rbtn)" stroke="#3b4048" stroke-width="2"/>
-    <text x="232" y="220" class="lbl" font-size="17" text-anchor="middle">MENU</text></g>
-
-  <!-- viewfinder -->
-  <g class="ctrl" data-ctrl="EVF">
-    <rect x="318" y="26" width="384" height="232" rx="44" fill="#141619" stroke="#30343a" stroke-width="3"/>
-    <rect x="360" y="62" width="300" height="160" rx="26" fill="#0d0f12" stroke="#2a2e34" stroke-width="2"/>
-    <rect x="398" y="88" width="224" height="112" rx="10" fill="url(#rglass)"/>
-    <rect x="470" y="232" width="80" height="20" rx="6" fill="#202328"/>
-  </g>
-
-  <!-- right of EVF -->
-  ${btn('C1', 742, 214, 22, 'C1')}
-  ${btn('AFON', 868, 214, 34, 'AF-ON')}
-  <text x="906" y="184" class="lbl dim" font-size="16">⊕</text>
-  ${btn('AEL', 1066, 214, 28, 'AEL')}
-
-  <!-- screen (closed, facing out) -->
-  <rect x="58" y="296" width="30" height="336" rx="8" fill="#17191c" stroke="#2c3036"/>
-  <g class="ctrl" data-ctrl="SCREEN">
-    <rect x="92" y="278" width="620" height="374" rx="16" fill="#101214" stroke="#30343a" stroke-width="3"/>
-    <rect x="112" y="296" width="580" height="336" rx="4" fill="#05070a"/>
-  </g>
-
-  <!-- thumb controls -->
-  <g class="ctrl" data-ctrl="JOY"><circle cx="878" cy="342" r="38" fill="#16181b" stroke="#3b4048" stroke-width="2"/>
-    <circle cx="878" cy="342" r="29" fill="url(#rdots)"/></g>
-  ${btn('FN', 868, 420, 26, 'Fn')}
-  <text x="900" y="452" class="lbl dim" font-size="15" text-anchor="middle">DISP</text>
-  <g class="ctrl" data-ctrl="WHEEL">
-    <circle cx="922" cy="522" r="86" fill="#15171a" stroke="#3b4048" stroke-width="2"/>
-    <circle cx="922" cy="522" r="74" fill="url(#rknurl)" opacity=".9"/>
-    <circle cx="922" cy="522" r="58" fill="#1b1e22"/>
-  </g>
-  <g class="ctrl" data-ctrl="W_UP"><path d="M890 470 A60 60 0 0 1 954 470 L940 486 A40 40 0 0 0 904 486 Z" fill="transparent"/></g>
-  <g class="ctrl" data-ctrl="W_RIGHT"><path d="M974 490 A60 60 0 0 1 974 554 L958 540 A40 40 0 0 0 958 504 Z" fill="transparent"/></g>
-  <g class="ctrl" data-ctrl="W_DOWN"><path d="M954 574 A60 60 0 0 1 890 574 L904 558 A40 40 0 0 0 940 558 Z" fill="transparent"/></g>
-  <g class="ctrl" data-ctrl="W_LEFT"><path d="M870 554 A60 60 0 0 1 870 490 L886 504 A40 40 0 0 0 886 540 Z" fill="transparent"/></g>
-  <text x="1022" y="528" class="lbl dim" font-size="14">ISO</text>
-  <text x="806" y="528" class="lbl dim" font-size="16" text-anchor="end">⧉</text>
-  <g class="ctrl" data-ctrl="CENTER"><circle cx="922" cy="522" r="30" fill="url(#rbtn)" stroke="#40454d" stroke-width="2"/></g>
-  ${btn('PLAY', 846, 630, 22, '', `<path d="M840 620 L856 630 L840 640 Z" fill="#c9ced6"/>`)}
-  ${btn('C4', 950, 630, 22, '', `<path d="M942 622 h16 M945 622 v18 h10 v-18 M948 618 h4" stroke="#c9ced6" stroke-width="2" fill="none"/>`)}
-  <text x="978" y="650" class="lbl dim" font-size="14">C4</text>
-  <text x="600" y="686" class="lbl dim" font-size="13" text-anchor="middle">α7R VI · back (screen closed)</text>
-  <g class="hl"></g>
-</svg>`;
-}
-
-/* ---------- top view: viewBox 0 0 1200 560 (lens at the top, back of camera at the bottom) ---------- */
-const MODE_POS = ['AUTO', 'P', 'A', 'S', 'M', '1', '2', '✱'];
-function topSVG() {
-  const dialLabels = MODE_POS.map((l, i) => {
-    const a = (i * 45) * Math.PI / 180;
-    const x = Math.sin(a) * 46, y = Math.cos(a) * 46;
-    return `<text x="${x.toFixed(1)}" y="${(y + 6).toFixed(1)}" transform="rotate(${-i * 45} ${x.toFixed(1)} ${y.toFixed(1)})" class="lbl dial-lbl" data-pos="${l}" font-size="${l === 'AUTO' ? 11 : 17}" text-anchor="middle">${l}</text>`;
+function hitAreas(view) {
+  const order = ['WHEEL', ...Object.keys(POS).filter(k => k !== 'WHEEL')];
+  return order.filter(id => POS[id] && POS[id][view] && CONTROLS[id]).map(id => {
+    const p = POS[id][view];
+    const shape = p.rect ? `<rect x="${p.x}" y="${p.y}" width="${p.w}" height="${p.h}" rx="18"/>` : `<circle cx="${p.x}" cy="${p.y}" r="${p.r}"/>`;
+    return `<g class="ctrl" data-ctrl="${id}">${shape}</g>`;
   }).join('');
-  return `<svg class="cam top" viewBox="0 0 1200 560" xmlns="${NS}" role="img" aria-label="Top of the camera">
-  ${defs('t')}
-  <!-- lens -->
-  <rect x="330" y="4" width="400" height="60" rx="10" fill="#17191c" stroke="#30343a"/>
-  <g class="ctrl" data-ctrl="LENSBTN"><circle cx="530" cy="34" r="20" fill="url(#tbtn)" stroke="#40454d" stroke-width="2"/></g>
-  <g class="ctrl" data-ctrl="ZOOM"><rect x="322" y="64" width="416" height="64" rx="6" fill="url(#tknurl)" stroke="#30343a"/></g>
-  <rect x="330" y="128" width="400" height="44" fill="#1b1e22" stroke="#2c3036"/>
-  <text x="400" y="158" class="lbl dim" font-size="16">70</text><text x="470" y="158" class="lbl dim" font-size="16">50</text>
-  <text x="540" y="158" class="lbl dim" font-size="16">35</text><text x="610" y="158" class="lbl dim" font-size="16">24</text>
-  <g class="ctrl" data-ctrl="APRING"><rect x="326" y="172" width="408" height="48" rx="4" fill="url(#tknurl)" stroke="#30343a"/>
-    <rect x="360" y="182" width="340" height="28" rx="4" fill="#1b1e22"/>
-    <text x="380" y="203" class="lbl" font-size="15" fill="#e06a6a">A</text>
-    <text x="420" y="203" class="lbl dim" font-size="14">22  16  11  8  5.6  4  2.8</text></g>
-  <rect x="340" y="220" width="380" height="34" fill="#16181b"/>
-  <text x="530" y="243" class="lbl" font-size="15" text-anchor="middle">FE 2.8/24-70 GM II</text>
+}
 
-  <!-- body -->
-  <path d="M60 254 H980 Q992 196 1040 190 H1126 Q1160 194 1160 230 V500 Q1160 528 1130 528 H690 V548 H350 V528 H74 Q60 528 60 512 Z"
-        fill="url(#tbody)" stroke="#3a3f46" stroke-width="2"/>
-  <rect x="60" y="514" width="640" height="14" fill="#141619"/>
-  <text x="120" y="300" class="lbl dim" font-size="14">screen hinge ↓</text>
-  <rect x="456" y="300" width="148" height="128" rx="8" fill="#1a1c20" stroke="#3a3f46"/>
-  <rect x="476" y="316" width="108" height="96" rx="4" fill="#24272c"/>
-  <text x="530" y="470" class="lbl dim" font-size="14" text-anchor="middle">viewfinder ↓</text>
-  <text x="250" y="420" class="lbl" font-size="24" opacity=".55">SONY</text>
-
-  <!-- Still / Movie / S&Q ring -->
-  <g class="ctrl" data-ctrl="SMQ">
-    <path d="M736 420 A78 78 0 0 0 864 420" stroke="#3a3f46" stroke-width="18" fill="none"/>
-    <text class="lbl smq-lbl" data-smq="Still" x="746" y="466" font-size="14">STILL</text>
-    <text class="lbl smq-lbl" data-smq="Movie" x="800" y="476" font-size="14" text-anchor="middle">MOVIE</text>
-    <text class="lbl smq-lbl" data-smq="S&amp;Q" x="852" y="466" font-size="14" text-anchor="end">S&amp;Q</text>
-  </g>
-  <!-- mode dial -->
-  <g class="ctrl" data-ctrl="MODE">
-    <circle cx="800" cy="360" r="66" fill="url(#tknurl)" stroke="#3a3f46" stroke-width="2"/>
-    <circle cx="800" cy="360" r="58" fill="#1c1f23"/>
-    <g class="mode-rot" transform="translate(800 360)">${dialLabels}</g>
-    <circle cx="800" cy="360" r="20" fill="url(#tbtn)" stroke="#40454d"/>
-    <path d="M800 428 v12" stroke="#e8ebf0" stroke-width="3"/>
-  </g>
-  ${tbtn('C2', 915, 310, 24, 'C2')}
-  <g class="ctrl" data-ctrl="REC"><circle cx="1012" cy="300" r="28" fill="url(#tbtn)" stroke="#40454d" stroke-width="2"/>
-    <circle cx="1012" cy="300" r="13" fill="none" stroke="#e05555" stroke-width="4"/></g>
-  <g class="ctrl" data-ctrl="LAMP"><circle cx="965" cy="392" r="18" fill="url(#tbtn)" stroke="#40454d" stroke-width="2"/>
-    <text x="965" y="398" class="lbl" font-size="15" text-anchor="middle">☼</text></g>
-  <g class="ctrl" data-ctrl="FRONT"><rect x="1020" y="178" width="120" height="22" rx="8" fill="url(#tknurl)" stroke="#3a3f46"/></g>
-  <g class="ctrl" data-ctrl="SHUTTER"><circle cx="1072" cy="244" r="44" fill="#16181b" stroke="#3a3f46" stroke-width="2"/>
-    <circle cx="1072" cy="244" r="28" fill="url(#tbtn)" stroke="#4a4f57" stroke-width="2"/>
-    <text x="1124" y="232" class="lbl dim" font-size="13">OFF</text><text x="1124" y="264" class="lbl dim" font-size="13">ON</text></g>
-  <g class="ctrl" data-ctrl="REARL"><circle cx="905" cy="470" r="40" fill="url(#tknurl)" stroke="#3a3f46" stroke-width="2"/></g>
-  <g class="ctrl" data-ctrl="REARR"><circle cx="1060" cy="460" r="50" fill="url(#tknurl)" stroke="#3a3f46" stroke-width="2"/>
-    <circle cx="1060" cy="460" r="22" fill="url(#tbtn)" stroke="#40454d"/></g>
-  <text x="1150" y="548" class="lbl dim" font-size="13" text-anchor="end">top · lens up, back down</text>
+/* ---------- rear view ---------- */
+function rearSVG() {
+  const { w, h } = VIEW.rear;
+  return `<svg class="cam rear" viewBox="0 0 ${w} ${h}" xmlns="${NS}" role="img" aria-label="Back of the camera">
+  <image href="${IMG.rear}" x="0" y="0" width="${w}" height="${h}"/>
+  ${hitAreas('rear')}
   <g class="hl"></g>
 </svg>`;
 }
-function tbtn(ctrl, cx, cy, r, label) {
-  return `<g class="ctrl" data-ctrl="${ctrl}"><circle cx="${cx}" cy="${cy}" r="${r}" fill="url(#tbtn)" stroke="#40454d" stroke-width="2"/>
-    <text x="${cx}" y="${cy + 6}" class="lbl" font-size="16" text-anchor="middle">${label}</text></g>`;
+
+/* ---------- top view (lens up, back of the camera down) ---------- */
+const MODE_POS = ['AUTO', 'P', 'A', 'S', 'M', '1', '2', '✱'];   // clockwise on the dial, 45° apart
+function topSVG() {
+  const { w, h } = VIEW.top, m = MODE_C;
+  return `<svg class="cam top" viewBox="0 0 ${w} ${h}" xmlns="${NS}" role="img" aria-label="Top of the camera">
+  <image href="${IMG.top}" x="0" y="0" width="${w}" height="${h}"/>
+  <g class="mode-rot" transform="rotate(-90 ${m.x} ${m.y})"><image href="${IMG.dial}" x="${m.x - 180}" y="${m.y - 180}" width="360" height="360"/></g>
+  <g class="smq-pill"><rect x="1150" y="2232" width="250" height="64" rx="32"/><text x="1275" y="2276" text-anchor="middle">STILL</text></g>
+  ${hitAreas('top')}
+  <g class="hl"></g>
+</svg>`;
 }
 
-/* Rotate the mode dial so `pos` sits at the index mark (bottom), and light up the Still/Movie label. */
+/* Turn the mode dial image so `mode` sits at the index mark, and show the Still/Movie/S&Q position. */
 function setDials(root, mode, smq) {
   const rot = root.querySelector('.mode-rot');
   if (rot) {
     const pos = mode === 'MR3+' ? '✱' : mode;
     const i = Math.max(0, MODE_POS.indexOf(pos));
-    rot.setAttribute('transform', `translate(800 360) rotate(${i * 45})`);
-    rot.querySelectorAll('.dial-lbl').forEach(t => t.classList.toggle('on', t.dataset.pos === pos));
+    rot.setAttribute('transform', `rotate(${-i * 45} ${MODE_C.x} ${MODE_C.y})`);
   }
-  root.querySelectorAll('.smq-lbl').forEach(t => t.classList.toggle('on', t.dataset.smq === smq));
+  root.querySelectorAll('.smq-pill text').forEach(t => t.textContent = (smq || 'Still').toUpperCase());
 }
 
 /* Crop the top view to the controls that matter, so it can be drawn larger. */
 function cropTop(root, ids) {
   const svg = root.querySelector('svg.cam.top'); if (!svg) return;
-  const pts = ids.map(id => CONTROLS[id]).filter(c => c && c.view === 'top');
-  if (!pts.length) { svg.setAttribute('viewBox', '0 0 1200 560'); return; }
-  let x0 = Math.min(...pts.map(c => c.x - (c.r || 40))) - 70, x1 = Math.max(...pts.map(c => c.x + (c.r || 40))) + 70;
-  let y0 = Math.min(...pts.map(c => c.y - (c.r || 40))) - 60, y1 = Math.max(...pts.map(c => c.y + (c.r || 40))) + 70;
-  let w = Math.max(520, x1 - x0), h = Math.max(300, y1 - y0);
+  const { w: W, h: H } = VIEW.top;
+  const pts = ids.map(id => POS[id] && POS[id].top).filter(Boolean);
+  if (!pts.length) { svg.setAttribute('viewBox', `0 760 ${W} ${H - 760}`); return; }
+  const box = p => p.rect ? [p.x, p.y, p.x + p.w, p.y + p.h] : [p.x - p.r, p.y - p.r, p.x + p.r, p.y + p.r];
+  let x0 = Math.min(...pts.map(p => box(p)[0])) - 320, x1 = Math.max(...pts.map(p => box(p)[2])) + 320;
+  let y0 = Math.min(...pts.map(p => box(p)[1])) - 170, y1 = Math.max(...pts.map(p => box(p)[3])) + 170;
+  let w = Math.max(1150, x1 - x0), h = Math.max(640, y1 - y0);
   if (w / h < 1.75) w = h * 1.75; else h = w / 1.75;
+  if (w > W) { w = W; h = Math.max(h, w / 1.75); }
   const cx = (x0 + x1) / 2, cy = (y0 + y1) / 2;
-  x0 = Math.max(0, Math.min(1200 - w, cx - w / 2)); y0 = Math.max(0, Math.min(560 - h, cy - h / 2));
-  if (h > 560) { h = 560; y0 = 0; }
+  x0 = Math.max(0, Math.min(W - w, cx - w / 2)); y0 = Math.max(0, Math.min(H - h, cy - h / 2));
   svg.setAttribute('viewBox', `${x0.toFixed(0)} ${y0.toFixed(0)} ${w.toFixed(0)} ${h.toFixed(0)}`);
 }
 
-/* Pulsing rings + numbered badges on the controls to use. */
+/* Pulsing rings, numbered badges and name labels on the controls to use. */
+function ringHTML(id, p, view, n, opts) {
+  const pad = 26;
+  const shape = (cls) => p.rect
+    ? `<rect class="${cls}" data-id="${id}" x="${p.x - pad / 2}" y="${p.y - pad / 2}" width="${p.w + pad}" height="${p.h + pad}" rx="30"/>`
+    : `<circle class="${cls}" data-id="${id}" cx="${p.x}" cy="${p.y}" r="${p.r + pad}"/>`;
+  const bx = p.rect ? p.x + p.w + 6 : p.x + (p.r + pad) * 0.74, by = p.rect ? p.y - 6 : p.y - (p.r + pad) * 0.74;
+  const badge = opts.numbers === false ? '' :
+    `<g class="badge"><circle cx="${bx}" cy="${by}" r="34"/><text x="${bx}" y="${by + 13}" text-anchor="middle">${n + 1}</text></g>`;
+  const [lx, ly, la] = labelPos(id, view, p);
+  const label = opts.labels === false ? '' : `<text class="clbl" x="${lx}" y="${ly}" text-anchor="${la}">${esc(CONTROLS[id].short || CONTROLS[id].name)}</text>`;
+  return shape('ring') + shape('ring pulse') + badge + label;
+}
 function highlight(root, ids, opts = {}) {
   root.querySelectorAll('.ctrl').forEach(g => g.classList.remove('hot', 'sel'));
   root.querySelectorAll('.hl').forEach(h => h.innerHTML = '');
   ids.forEach((id, n) => {
-    const c = CONTROLS[id];
-    if (!c) return;
+    if (!POS[id] || !CONTROLS[id]) return;
     root.querySelectorAll(`.ctrl[data-ctrl="${id}"]`).forEach(g => g.classList.add(opts.select ? 'sel' : 'hot'));
-    const svg = root.querySelector(`svg.cam.${c.view}`);
-    if (!svg) return;
-    const r = (c.r || (id === 'AFON' ? 36 : 28)) + 12;
-    const badge = opts.numbers === false ? '' :
-      `<g class="badge"><circle cx="${c.x + r * 0.78}" cy="${c.y - r * 0.78}" r="17"/><text x="${c.x + r * 0.78}" y="${c.y - r * 0.78 + 6}" text-anchor="middle">${n + 1}</text></g>`;
-    const [lx, ly, la] = c.lbl || [c.x, c.y + r + 24, 'middle'];
-    const label = opts.labels === false ? '' : `<text class="clbl" x="${lx}" y="${ly}" text-anchor="${la}">${esc(c.short || c.name)}</text>`;
-    svg.querySelector('.hl').insertAdjacentHTML('beforeend',
-      `<circle class="ring" cx="${c.x}" cy="${c.y}" r="${r}"/><circle class="ring pulse" cx="${c.x}" cy="${c.y}" r="${r}"/>${badge}${label}`);
+    ['rear', 'top'].forEach(view => {
+      const p = POS[id][view], svg = root.querySelector(`svg.cam.${view}`);
+      if (p && svg) svg.querySelector('.hl').insertAdjacentHTML('beforeend', ringHTML(id, p, view, n, opts));
+    });
   });
 }
-
 function labelAll(root) {
-  Object.entries(CONTROLS).forEach(([id, c]) => {
-    const svg = root.querySelector(`svg.cam.${c.view}`); if (!svg || id.startsWith('W_') || ['CENTER', 'C1', 'C2', 'C3', 'MENU', 'AFON', 'AEL', 'FN'].includes(id)) return;
-    const r = (c.r || 28) + 12;
-    const [lx, ly, la] = c.lbl || [c.x, c.y + r + 24, 'middle'];
-    svg.querySelector('.hl').insertAdjacentHTML('afterbegin', `<text class="clbl soft" x="${lx}" y="${ly}" text-anchor="${la}">${esc(c.short || c.name)}</text>`);
+  Object.keys(CONTROLS).forEach(id => {
+    if (id.startsWith('W_') || ['CENTER', 'C1', 'C2', 'C3', 'C4', 'MENU', 'AFON', 'AEL', 'FN'].includes(id) || !POS[id]) return;
+    ['rear', 'top'].forEach(view => {
+      const p = POS[id][view], svg = root.querySelector(`svg.cam.${view}`);
+      if (!p || !svg) return;
+      const [lx, ly, la] = labelPos(id, view, p);
+      svg.querySelector('.hl').insertAdjacentHTML('afterbegin', `<text class="clbl soft" x="${lx}" y="${ly}" text-anchor="${la}">${esc(CONTROLS[id].short || CONTROLS[id].name)}</text>`);
+    });
   });
 }
 

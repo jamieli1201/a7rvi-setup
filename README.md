@@ -27,10 +27,12 @@ node tools/check.cjs     # every step points at a real menu item
 python3 tools/build.py   # inline src/ into dist/index.html
 ```
 
-`src/tree.js` is the menu tree (from Sony's ILCE-7RM6 Help Guide menu list). `src/data.js` holds presets, buttons and steps. `src/camera.js` draws the camera and its screens. `src/app.js` is the interface.
+`src/tree.js` is the menu tree (from Sony's ILCE-7RM6 Help Guide menu list). `src/data.js` holds presets, buttons and steps. `src/camera.js` places the camera images, button rings and screens. `src/app.js` is the interface.
+
+Camera images live in `assets-src/` (`rear.png`, `top.png`, `mode-dial.png`, `coords.json` with every control's pixel position). After changing them run `python3 tools/assets.py` (needs Pillow) to regenerate `src/assets.js`, then build.
 
 ## Limits
 
-The drawing is simplified from photos, not to scale. Menu group order follows Sony's published list; page counters and a few option lists are approximate. What each MR actually recalls should be checked on the camera (Setup → Finish → Test each preset).
+The camera images are cleaned-up product photos; the mode dial is a separate layer that rotates. Menu group order follows Sony's published list; page counters and a few option lists are approximate. What each MR actually recalls should be checked on the camera (Setup → Finish → Test each preset).
 
-Independent project; not affiliated with Sony.
+Independent project; not affiliated with Sony. The camera images are based on Sony product photos — confirm usage rights before publishing the repo.
