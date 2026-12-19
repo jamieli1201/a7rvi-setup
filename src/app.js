@@ -1,7 +1,7 @@
 /* α7R VI Setup — app */
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
-const KEY = 'a7rvi-setup-v3';
+const KEY = 'a7rvi-setup-v4';
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 const state = { bview: 'rear', pickedCtrl: null, view: 'setup', step: 0, done: new Set(), mr: 'P1', bmode: 'Still', ctrl: null, follow: null, notes: '' };

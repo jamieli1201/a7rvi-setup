@@ -226,10 +226,10 @@ function infoScreen(p, opts = {}) {
     ? `<div class="mode"><span class="mr">MR${p.mr}</span><b>${esc(s.Mode || 'A')}</b></div>`
     : `<div class="mode"><span class="mr">MR${p.mr}</span><b>M</b><small>Flexible</small></div>`;
   const top = still
-    ? `<span>▣1</span><span class="${cue('File')}">${esc((s.File || '').replace('RAW & HEIF', 'RAW+H').replace('HEIF', 'H'))} ${esc(s['HEIF quality'] === 'Extra fine' ? 'X.FINE' : (s['HEIF quality'] || '').toUpperCase())}</span><span>66M</span><span>AF-C</span>`
+    ? `<span>▣1</span><span class="${cue('File')}">${esc((s.File || '').replace('RAW & HEIF', 'RAW+H').replace('HEIF', 'H'))} ${esc(s['HEIF quality'] === 'Extra fine' ? 'X.FINE' : (s['HEIF quality'] || '').replace('—', '').toUpperCase())}</span><span>66M</span><span>${/^MF/.test(s['Focus area'] || '') ? 'MF' : 'AF-C'}</span>`
     : `<span>STBY</span><span class="${cue('Format')}">${esc(s.Format || '')}</span><span class="${cue('Frame rate')}">${esc(s['Frame rate'] || '')}</span><span class="${cue('Bitrate')}">${esc((s.Bitrate || '').replace(' 4:2:2 10bit', ''))}</span>`;
   const right = still
-    ? [s.Drive, s['Shutter type'] === 'Electronic' ? 'ELEC' : 'MECH', s.Look, s.Subject, s.SteadyShot === 'Off' ? 'IBIS OFF' : ''].filter(Boolean)
+    ? [s.Drive, s['Shutter type'] === 'Electronic' ? 'ELEC' : 'MECH', s.Look, s.Subject && s.Subject !== 'Off' ? s.Subject : '', s.SteadyShot === 'Off' ? 'IBIS OFF' : ''].filter(Boolean)
     : [s.Profile && s.Profile.startsWith('PP11') ? 'S-Cinetone' : 'S-Log3', s.Zebra && s.Zebra.startsWith('On') ? 'ZEBRA' : '', s['Dual Gain'] === 'On' ? 'DUAL GAIN' : '', s.Proxy && s.Proxy.startsWith('On') ? 'PROXY' : '', s.Subject].filter(Boolean);
   return `<div class="scr info">
     <div class="it">${top}<span class="bat">▮▮▮</span></div>
@@ -254,7 +254,7 @@ function regScreen(step, registered) {
 }
 
 function driveScreen(target) {
-  const opts = ['Single Shooting', 'Cont. Shooting: Hi+', 'Cont. Shooting: Hi', 'Cont. Shooting: Mid', 'Cont. Shooting: Lo', 'Self-timer(Single): 2 Sec', 'Cont. Bracket'];
+  const opts = ['Single Shooting', 'Cont. Shooting: Hi+', 'Cont. Shooting: Hi', 'Cont. Shooting: Mid', 'Cont. Shooting: Lo', 'Self-timer(Single): 2 Sec', 'Cont. Bracket', 'Focus Bracket'];
   return `<div class="scr reg"><div class="mh"><span>Drive Mode</span><span class="pg">◀ on the wheel</span></div>
     <div class="dlist">${opts.map(o => `<div class="po${o === target ? ' on' : ''}"><span>${esc(o)}</span>${o === target ? '<i>✓</i>' : ''}</div>`).join('')}</div></div>`;
 }
