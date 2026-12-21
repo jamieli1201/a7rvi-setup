@@ -431,7 +431,7 @@ const PRESETS = [
   { id: 'P6', mode: 'Still', mr: 6, name: 'Astro', use: 'Milky Way and star fields on a tripod, far from city light', avoid: 'Moon, city at night, anything handheld',
     s: { Mode: 'M', Aperture: 'f/2.8', Shutter: '10"', ISO: '3200', File: 'RAW', 'RAW type': 'Compressed(HQ)', 'HEIF quality': '—', Drive: 'Self-timer 2 s', 'Shutter type': 'Mechanical', SteadyShot: 'Off', Look: 'ST', 'Focus area': 'MF · infinity (check with magnifier)', Subject: 'Off', 'Long exp. NR': 'Off' } },
   { id: 'P7', mode: 'Still', mr: 7, name: 'Stack', use: 'Close foreground + far background sharp (flowers and mountains), food, products', avoid: 'Wind-blown leaves, moving water, people',
-    s: { Mode: 'A', Aperture: 'f/8', Shutter: 'Auto', ISO: '100', File: 'RAW', 'RAW type': 'Compressed(HQ)', 'HEIF quality': '—', Drive: 'Focus Bracket · 12 shots', 'Shutter type': 'Mechanical', SteadyShot: 'Off', Look: 'ST', 'Focus area': 'Spot: M (start on the nearest point)', Subject: 'Auto' } },
+    s: { Mode: 'A', Aperture: 'f/6.3', Shutter: 'Auto', ISO: '100', File: 'RAW', 'RAW type': 'Compressed(HQ)', 'HEIF quality': '—', Drive: 'Focus Bracket · 15 shots', 'Shutter type': 'Mechanical', SteadyShot: 'Off', Look: 'ST', 'Focus area': 'Spot: M (start on the nearest point)', Subject: 'Auto' } },
   { id: 'P8', mode: 'Still', mr: 8, name: 'LongExp', use: 'Waterfalls, waves, light trails, clearing crowds (with ND)', avoid: 'Bright sun without a strong ND, handheld',
     s: { Mode: 'M', Aperture: 'f/8', Shutter: '2" (set per scene)', ISO: '100', File: 'RAW', 'RAW type': 'Compressed(HQ)', 'HEIF quality': '—', Drive: 'Self-timer 2 s', 'Shutter type': 'Mechanical', SteadyShot: 'Off', Look: 'ST', 'Focus area': 'MF', Subject: 'Off', 'Long exp. NR': 'Off' } },
 
@@ -651,10 +651,12 @@ const STEPS = [
     '', { preset: 'P5' }),
   reg('photo', S, 'P5'),
 
+  hw('photo', S, 'Stack · aperture', [['Front dial', 'f/6.3']], ['FRONT'],
+    'The sharpest balance on 66 MP: the sensor starts losing detail to diffraction around f/5.8 and the 24–70 peaks near f/5.6, while f/6.3 keeps a bit more depth per frame. Windy? f/8 needs fewer frames.', { preset: 'P7' }),
   menu('photo', S, 'Shooting', 'Image Quality/Rec', 'Image Quality Settings', [['File Format', 'RAW']],
     'RAW only for Stack, LongExp and Astro — these always get edited. RAW type stays Compressed(HQ).', { preset: 'P7' }),
-  hw('photo', S, 'Focus Bracket', [['Drive (wheel ◀)', 'Focus Bracket'], ['Then ▶', '12 shots · step 3']], ['W_LEFT', 'WHEEL'],
-    'The camera fires a burst and moves focus a little each frame, from where you focus toward infinity. Focus on the nearest thing first. Merge the frames in Photoshop or Helicon Focus. Too soft between frames? Lower the step.', { preset: 'P7', screen: 'drive', driveTo: 'Focus Bracket' }),
+  hw('photo', S, 'Focus Bracket', [['Drive (wheel ◀)', 'Focus Bracket'], ['Then ▶', '15 shots · step 3']], ['W_LEFT', 'WHEEL'],
+    'The camera fires a burst and moves focus a little each frame, from where you focus toward infinity. Focus on the nearest thing first. Merge the frames in Photoshop or Helicon Focus. 15 shots covers about the same depth that 12 did at f/8, and the burst stops at infinity anyway. Too soft between frames? Lower the step.', { preset: 'P7', screen: 'drive', driveTo: 'Focus Bracket' }),
   menu('photo', S, 'Shooting', 'Drive Mode', 'Bracket Settings', [['Focus Bracket Order', '0→+']],
     'Starts at your focus point and walks back to infinity, then stops.', { preset: 'P7', check: true }),
   reg('photo', S, 'P7'),

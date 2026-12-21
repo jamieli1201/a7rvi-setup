@@ -36,7 +36,7 @@ Dial 1 and 2 recall MR1 and MR2 directly. Everything else lives on ✱: in Still
 | 4 | **Wild30** | 30 fps, animals on the move | **DG30** | Dual Gain, sunsets and night |
 | 5 | **Tripod** | f/8, ISO 100, 2 s timer | **Wild60** | 4K60 with animal tracking |
 | 6 | **Astro** | f/2.8, 10 s, ISO 3200, MF | **SCine60** | S-Cinetone, ready to share; Shot Marks → Motion Photos |
-| 7 | **Stack** | Focus bracket for focus stacking | | |
+| 7 | **Stack** | f/6.3, focus bracket for focus stacking | | |
 | 8 | **LongExp** | Waterfalls, light trails, MF | | |
 
 A few decisions that shape everything:
