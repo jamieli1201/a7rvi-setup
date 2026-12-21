@@ -6,7 +6,7 @@ My Sony α7R VI, set up once, the right way, and written down so I never have to
 
 ## Why this exists
 
-The α7R VI has hundreds of menu items spread over eight tabs, two separate memory banks (Still and Movie), and ten memory-recall slots in each. Remembering which settings go where, in which preset, and in what order to save them is a pain. Doing it again after a firmware update or a factory reset is worse. And looking it up in the field, while the animal walks away, is not an option.
+The α7R VI has hundreds of menu items spread over eight tabs, two separate memory banks (Still and Movie), and ten memory-recall slots in each. Remembering which settings go where, in which preset, and in what order to save them is a pain in the ass. Doing it again after a firmware update or a factory reset is worse. And looking it up in the field, while the animal walks away, is not an option.
 
 So instead of keeping it in my head, I put it here:
 
